@@ -6,7 +6,7 @@ Vetra is built on **[Melo](https://github.com/kuntal-devrat/Melo)** and open-sou
 - **Melo** ([kuntal-devrat/Melo](https://github.com/kuntal-devrat/Melo)) — Direct upstream base and Instagram `458.0.0.58.163` patch architecture that Vetra is built upon.
 - **Piko** ([crimera/piko](https://github.com/crimera/piko)) — Core Instagram base (`458.0.0.58.163`), settings infrastructure, and 72 base patches.
 - **HushGram** ([SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram)) — Feature reference and Morphe Instagram ecosystem improvements.
-- **RyukGram** — Special thanks for inspiring the **Local Plus** mode concept.
+- **RyukGram** ([faroukbmiled/RyukGram](https://github.com/faroukbmiled/RyukGram)) — Special thanks for inspiring the **Local Plus** mode concept.
 - **Morphe** ([MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches)) & **ReVanced** ([ReVanced/revanced-patches](https://gitlab.com/ReVanced/revanced-patches)) — Underlying patcher and shared foundations.
 
 ## Community PR Authors Ported to Melo
