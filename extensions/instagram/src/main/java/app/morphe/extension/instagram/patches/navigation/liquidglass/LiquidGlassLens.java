@@ -590,8 +590,9 @@ final class LiquidGlassLens extends View {
     }
 
     private float clampX(float value) {
-        float half = currentRestWidth() * 0.5f;
-        return Math.max(pill.left + half, Math.min(pill.right - half, value));
+        float inset = style().selectionInsetDp * density * glass.currentScale();
+        float half = Math.min(currentRestWidth(), Math.max(0f, pill.width() - 2 * inset)) * 0.5f;
+        return Math.max(pill.left + inset + half, Math.min(pill.right - inset - half, value));
     }
 
     // endregion
@@ -1117,7 +1118,7 @@ final class LiquidGlassLens extends View {
     private void drawDrop(Canvas canvas) {
         float p = Math.max(0f, Math.min(1f, press.value));
         float inset = style().selectionInsetDp * density * glass.currentScale();
-        float restW = currentRestWidth();
+        float restW = Math.min(currentRestWidth(), Math.max(0f, pill.width() - 2 * inset));
         float restH = pill.height() - 2 * inset;
         // As in Kyant's LiquidBottomTabs: wider and flatter one way, narrower and taller
         // the other, from the drag velocity.
@@ -1126,7 +1127,11 @@ final class LiquidGlassLens extends View {
         float sy = dropScaleY.value * (1f - clamp(v * 0.25f, -0.2f, 0.2f));
         float w = restW * sx;
         float h = restH * sy;
-        float cx = x.value;
+        // Keep the resting capsule strictly inside the outer pill with uniform inset on every side,
+        // easing smoothly to the unclamped center as the southstar21 drop swells while pressed.
+        float restHalf = restW * 0.5f;
+        float clampedCx = Math.max(pill.left + inset + restHalf, Math.min(pill.right - inset - restHalf, x.value));
+        float cx = lerp(clampedCx, x.value, p);
         float cy = pill.centerY();
         lens.set(cx - w / 2f, cy - h / 2f, cx + w / 2f, cy + h / 2f);
         float r = Math.min(w, h) / 2f * style().roundness;

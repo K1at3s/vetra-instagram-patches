@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.1
+- Fixed resting selection capsule overflowing past the outer Liquid Glass pill edge on leftmost/rightmost tabs in southstar21 style (`LiquidGlassLens.drawDrop` & `clampX`) so the capsule keeps uniform inset inside the pill at rest
+
 ## v0.2.0
 - Rebranded fork to **Vetra** (built on [Melo](https://github.com/kuntal-devrat/Melo)) with a custom iOS 26 Liquid Glass logo across README, Morphe bundle icon, and settings
 - Added **Glass DM header** (`DirectThreadGlass`): real `HeaderGlass` AGSL refracting circular glass buttons (`<`, Blend, Call, Video) and 4-level progressive `EdgeBlurView` blur with chat messages scrolling smoothly behind the header while keeping the composer bar stock
