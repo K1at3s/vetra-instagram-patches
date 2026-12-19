@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.2.0
+- Rebranded fork to **Vetra** (built on [Melo](https://github.com/kuntal-devrat/Melo)) with a custom iOS 26 Liquid Glass logo across README, Morphe bundle icon, and settings
+- Added **Glass DM header** (`DirectThreadGlass`): real `HeaderGlass` AGSL refracting circular glass buttons (`<`, Blend, Call, Video) and 4-level progressive `EdgeBlurView` blur with chat messages scrolling smoothly behind the header while keeping the composer bar stock
+- Added **Reels comfort** patch (`ReelsComfort`): left/right edge brightness & volume swipe gestures, long-press clean view, and Reels auto-scroll with live toggles in **Vetra Settings > Reels**
+- Overhauled **iOS 26 Liquid Glass** pill optics (`54dp` height, `22dp` side margin, `34dp` bottom gap, dual-layer bezel/body refraction, dark graphite material, translucent settings search pill, single-fire haptic fix, and live Reels top-edge sampling while keeping native Litho Reels overlays clear of the pill)
+- Added **iOS-style animations** (`PageFx` Reels vertical swipe depth and horizontal slide transitions in Vetra Settings)
+- Added **Embed viewer link presets** (`kkinstagram.com` default, `vx`, `dd`, `ee`, `zz`, `instagramez`, custom, none) with Main-Looper foreground clipboard rewriting for `/reel/` and `/<user>/reel/` URLs
+- Fixed **Instants (Şipşaklar)** vault by skipping/purging anonymous `@Biri` NUX demo cards, adding `upsert` + thumbnail prefetching, and preventing silent deletion on load errors
+- Completed **100% Turkish (`tr-TR`) translations** and added a custom vector icon for **Local Plus**
+
 ## v0.1.6
 - Added **App lock** patch (`Melo Settings > Security`) with fingerprint, face, or screen lock authentication on launch/resume, configurable re-lock timeout (`Right away`, `1`, `5`, `15` min), and hidden recent-apps previews
 - Fixed **Custom color for Notes text & bubble** music Note playback button (`music_note_playback_button_compose_view`) and equalizer/accessory tinting when custom colors are active without first selecting a built-in Instagram preset (fixes `#1`)
