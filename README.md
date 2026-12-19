@@ -48,12 +48,12 @@ Vetra extends Melo with a refined iOS 26 Liquid Glass experience, real refractin
 1. Open **Morphe Manager** → **Settings** → **Patch Sources** → **Add source**.
 2. Enter the repository URL:
    ```text
-   https://github.com/K1at3s/melo-instagram-patches
+   https://github.com/K1at3s/vetra-instagram-patches
    ```
-   *(Direct bundle JSON URL: `https://raw.githubusercontent.com/K1at3s/melo-instagram-patches/main/patches-bundle.json`)*
+   *(Direct bundle JSON URL: `https://raw.githubusercontent.com/K1at3s/vetra-instagram-patches/main/patches-bundle.json`)*
 3. Select your Instagram `458.0.0.58.163` `.apkm` split bundle, choose your patches, and patch.
 
-Prebuilt `.mpp` bundles are built automatically on every push via [GitHub Actions](https://github.com/K1at3s/melo-instagram-patches/actions) (`vetra-patches-bundle`) and published on [GitHub Releases](https://github.com/K1at3s/melo-instagram-patches/releases).
+Prebuilt `.mpp` bundles are built automatically on every push via [GitHub Actions](https://github.com/K1at3s/vetra-instagram-patches/actions) (`vetra-patches-bundle`) and published on [GitHub Releases](https://github.com/K1at3s/vetra-instagram-patches/releases).
 
 ---
 

@@ -1,4 +1,4 @@
-rootProject.name = "melo-instagram-patches"
+rootProject.name = "vetra-instagram-patches"
 
 buildCache {
     local {

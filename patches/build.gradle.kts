@@ -16,10 +16,10 @@ patches {
     about {
         name = "Vetra"
         description = "Instagram Morphe patches built on Melo with iOS 26 Liquid Glass, DM header glass, Reels comfort gestures, embed viewer presets, and full Turkish support"
-        source = "https://github.com/K1at3s/melo-instagram-patches"
+        source = "https://github.com/K1at3s/vetra-instagram-patches"
         author = "K1at3s"
-        contact = "https://github.com/K1at3s/melo-instagram-patches/issues"
-        website = "https://github.com/K1at3s/melo-instagram-patches"
+        contact = "https://github.com/K1at3s/vetra-instagram-patches/issues"
+        website = "https://github.com/K1at3s/vetra-instagram-patches"
         license = "GNU General Public License v3.0"
     }
 }
