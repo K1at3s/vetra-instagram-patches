@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "0.1.6",
+  "version": "0.2.0",
   "patches": [
     {
       "name": "Add settings",
@@ -188,7 +188,7 @@
           "description": "A new package name for the patched app.",
           "required": true,
           "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "com.instagram.android.melo",
+          "default": "com.instagram.android.vetra",
           "values": null
         },
         {
@@ -197,7 +197,7 @@
           "description": "A new app name (label). Entering \"Instagram\" will skip changing the app name.",
           "required": true,
           "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "Melo Instagram",
+          "default": "Vetra Instagram",
           "values": null
         }
       ]
@@ -1974,6 +1974,35 @@
     {
       "name": "Recommended flags",
       "description": "Developer flags suggested by the community",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.instagram.android",
+          "name": "Instagram",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#FC483C",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "458.0.0.58.163",
+              "versionCodes": {
+                "ARM64_V8A": 386421780
+              },
+              "isExperimental": false,
+              "minSdk": 28,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Reels comfort",
+      "description": "Adds edge brightness/volume gestures, long-press clean view and auto-scroll to Reels. Enable in Melo settings > Reels.",
       "default": true,
       "category": null,
       "compatiblePackages": [
