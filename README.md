@@ -169,4 +169,4 @@ The built bundle is written to `patches/build/libs/patches-<version>.mpp`.
 ## Attribution & License
 
 Vetra is built upon **[Melo](https://github.com/kuntal-devrat/Melo)** and is licensed under the **GNU General Public License v3.0** ([LICENSE](LICENSE)).  
-Upstream credits and attribution notices from Melo, Piko, HushGram, southstar21, Morphe, ReVanced, and community contributors are maintained in [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
+Special thanks to **RyukGram** for inspiring the **Local Plus** mode, and to Melo, Piko, HushGram, southstar21, Morphe, ReVanced, and community contributors — full attribution notices are maintained in [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
