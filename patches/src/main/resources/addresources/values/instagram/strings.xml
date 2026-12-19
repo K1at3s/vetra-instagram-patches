@@ -228,6 +228,8 @@
     <string name="piko_glass_header_blur_desc">Soft progressive blur behind Home and Explore top headers</string>
     <string name="piko_glass_header_buttons">Glass header buttons</string>
     <string name="piko_glass_header_buttons_desc">Adds refracting glass circles behind Home and Explore header icon buttons</string>
+    <string name="piko_glass_dm_screen">Glass DM chat screen</string>
+    <string name="piko_glass_dm_screen_desc">Adds iOS 26 circular glass buttons to the DM header and a glass capsule to the message composer</string>
     <string name="piko_glass_white_header_title">White header title</string>
     <string name="piko_glass_white_header_title_desc">Keeps the Home header title crisp white while posts scroll behind it</string>
     <string name="piko_glass_reels_full_screen">Full screen Reels</string>

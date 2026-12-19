@@ -133,6 +133,7 @@ public class Settings {
     public static final BooleanSetting GLASS_SHARE_BUTTONS = new BooleanSetting("glass_look_share_buttons", false, NOT_REQUIRED);
     public static final BooleanSetting GLASS_COMMENTS = new BooleanSetting("liquid_glass_comments", false, NOT_REQUIRED);
     public static final BooleanSetting GLASS_COMMENTS_FIELD = new BooleanSetting("glass_look_comments_field", false, NOT_REQUIRED);
+    public static final BooleanSetting GLASS_DM_SCREEN = new BooleanSetting("liquid_glass_dm_screen", true, NOT_REQUIRED);
     // "_v2".."_v6" keys: earlier builds stored older defaults on devices; the new iOS 26
     // defaults only take effect under fresh keys.
     public static final StringSetting GLASS_BLUR_RADIUS = new StringSetting("liquid_glass_blur_radius_v7", "3", NOT_REQUIRED);

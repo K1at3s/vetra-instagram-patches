@@ -804,6 +804,8 @@
     <string name="piko_glass_header_blur_desc">Ana sayfa ve Keşfet üst başlıklarının arkasında yumuşak kademeli bulanıklık uygular</string>
     <string name="piko_glass_header_buttons">Cam başlık düğmeleri</string>
     <string name="piko_glass_header_buttons_desc">Ana sayfa ve Keşfet başlık simge düğmelerinin arkasına kırılmalı cam daireler ekler</string>
+    <string name="piko_glass_dm_screen">Cam DM sohbet ekranı</string>
+    <string name="piko_glass_dm_screen_desc">DM üst barına iOS 26 yuvarlak cam butonlar ve mesaj yazma kutusuna cam kapsül ekler</string>
     <string name="piko_glass_white_header_title">Beyaz üst başlık yazısı</string>
     <string name="piko_glass_white_header_title_desc">Gönderiler arkasından kayarken Ana sayfa başlığını net beyaz tutar</string>
     <string name="piko_glass_reels_full_screen">Tam ekran Reels</string>

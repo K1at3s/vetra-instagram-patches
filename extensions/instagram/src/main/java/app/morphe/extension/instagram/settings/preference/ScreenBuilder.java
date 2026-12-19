@@ -221,6 +221,14 @@ public class ScreenBuilder {
         ));
         addPreference(effects, helper.availableWhen(
                 helper.switchPreference(
+                        str("piko_glass_dm_screen"),
+                        str("piko_glass_dm_screen_desc"),
+                        Settings.GLASS_DM_SCREEN
+                ),
+                () -> SharedPref.getBooleanPref(Settings.GLASS_EFFECTS)
+        ));
+        addPreference(effects, helper.availableWhen(
+                helper.switchPreference(
                         str("piko_glass_share_menu"),
                         str("piko_glass_share_menu_desc"),
                         Settings.GLASS_SHARE_MENU

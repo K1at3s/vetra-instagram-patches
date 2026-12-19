@@ -91,6 +91,10 @@ public final class LiquidGlassNavBar {
         return false;
     }
 
+    static boolean dmGlass() {
+        return effectsActive() && SharedPref.getBooleanPref(Settings.GLASS_DM_SCREEN);
+    }
+
     /**
      * Called by the video player hook: returning false selects TextureView instead of SurfaceView
      * so live video pixels pass through the view hierarchy and can be blurred by glass.
@@ -107,7 +111,10 @@ public final class LiquidGlassNavBar {
     public static void onMainActivityReady(Activity activity) {
         if (activity == null) return;
         try {
-            if (effectsActive()) ShareSheetGlass.watch(activity);
+            if (effectsActive()) {
+                ShareSheetGlass.watch(activity);
+                DirectThreadGlass.watch(activity);
+            }
         } catch (Throwable t) {
             Log.e(TAG, "Failed to watch for share/comments sheets", t);
         }
