@@ -217,7 +217,7 @@
     <string name="piko_glass_haptics">Drag haptics</string>
     <string name="piko_glass_haptics_desc">Subtle haptic tick as you glide across tabs</string>
     <string name="piko_glass_ios_animations">iOS transitions &amp; Reels swipe</string>
-    <string name="piko_glass_ios_animations_desc">Smooth iOS-style depth when swiping Reels, cross-fade tab switches, and horizontal slide transitions in Melo settings</string>
+    <string name="piko_glass_ios_animations_desc">Smooth iOS-style depth when swiping Reels, cross-fade tab switches, and horizontal slide transitions in Vetra settings</string>
     <string name="piko_glass_blur_videos">Blur behind videos</string>
     <string name="piko_glass_blur_videos_desc">Selects Instagram\'s TextureView player so feed and Reels videos blur under the glass</string>
     <string name="piko_glass_bottom_blur">Bottom edge blur</string>
@@ -435,18 +435,18 @@
     <string name="piko_navigation_tab_profile">Profile</string>
     <string name="piko_navigation_tab_notifications">Notifications</string>
     <string name="piko_navigation_tab_create">Create</string>
-    <string name="piko_navigation_settings_lockout_title">No Melo settings button</string>
-    <string name="piko_navigation_settings_lockout_message">This setup removes every Melo settings entry from the visible tabs. You can still open Melo settings by long-pressing the app icon and selecting Melo settings.</string>
+    <string name="piko_navigation_settings_lockout_title">No Vetra settings button</string>
+    <string name="piko_navigation_settings_lockout_message">This setup removes every Vetra settings entry from the visible tabs. You can still open Vetra settings by long-pressing the app icon and selecting Vetra settings.</string>
 
     <!-- Information Section -->
     <string name="piko_category_about">About</string>
-    <string name="piko_export_pref">Export Melo settings</string>
-    <string name="piko_import_pref">Import Melo settings</string>
+    <string name="piko_export_pref">Export Vetra settings</string>
+    <string name="piko_import_pref">Import Vetra settings</string>
     <string name="piko_apply_restart">Apply and restart</string>
-    <string name="piko_reset_pref">Reset Melo settings</string>
-    <string name="piko_reset_pref_confirm">Reset Melo settings?</string>
-    <string name="piko_reset_pref_success">Melo settings reset</string>
-    <string name="piko_reset_pref_failed">Failed to reset Melo settings</string>
+    <string name="piko_reset_pref">Reset Vetra settings</string>
+    <string name="piko_reset_pref_confirm">Reset Vetra settings?</string>
+    <string name="piko_reset_pref_success">Vetra settings reset</string>
+    <string name="piko_reset_pref_failed">Failed to reset Vetra settings</string>
     <string name="piko_app_version">App version: %s</string>
     <string name="piko_patch_version">Patch version: %s</string>
     <string name="piko_patch_info_title">Patch information</string>
@@ -466,7 +466,7 @@
     <string name="piko_ok">OK</string>
     <string name="piko_reset">Reset</string>
     <string name="piko_cancel">Cancel</string>
-    <string name="piko_debug">Melo debug</string>
+    <string name="piko_debug">Vetra debug</string>
     <string name="piko_debug_desc">Adds debug option on some of the components for testing</string>
     <string name="piko_export_experiment_list">Export experiment list</string>
     <string name="piko_export_experiment_mappings">Export experiment mappings</string>
@@ -494,9 +494,9 @@
     <string name="piko_array_recmd_flag_state_disable">Disable</string>
 
     <!-- Welcome Message -->
-    <string name="piko_welcome_title">Welcome to Melo</string>
-    <string name="piko_welcome_message">To improve your experience with Melo, please vist Melo settings and adjust your preference</string>
-    <string name="piko_goto_piko_settings">Goto Melo settings</string>
+    <string name="piko_welcome_title">Welcome to Vetra</string>
+    <string name="piko_welcome_message">To improve your experience with Vetra, please vist Vetra settings and adjust your preference</string>
+    <string name="piko_goto_piko_settings">Goto Vetra settings</string>
     <string name="piko_no_internet">Please connect to internet</string>
     <string name="piko_tap_here">Tap here !!</string>
 

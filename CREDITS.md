@@ -1,8 +1,9 @@
 # Credits & Contributors
 
-Melo builds on open-source Morphe patches and community contributions under the **GNU General Public License v3.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)).
+Vetra is built on **[Melo](https://github.com/kuntal-devrat/Melo)** and open-source Morphe patches under the **GNU General Public License v3.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)).
 
 ## Upstream Projects
+- **Melo** ([kuntal-devrat/Melo](https://github.com/kuntal-devrat/Melo)) — Direct upstream base and Instagram `458.0.0.58.163` patch architecture that Vetra is built upon.
 - **Piko** ([crimera/piko](https://github.com/crimera/piko)) — Core Instagram base (`458.0.0.58.163`), settings infrastructure, and 72 base patches.
 - **HushGram** ([SysAdminDoc/HushGram](https://github.com/SysAdminDoc/HushGram)) — Feature reference and Morphe Instagram ecosystem improvements.
 - **Morphe** ([MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches)) & **ReVanced** ([ReVanced/revanced-patches](https://gitlab.com/ReVanced/revanced-patches)) — Underlying patcher and shared foundations.

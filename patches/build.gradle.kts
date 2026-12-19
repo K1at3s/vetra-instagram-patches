@@ -14,12 +14,12 @@ configurations.configureEach {
 
 patches {
     about {
-        name = "Melo"
-        description = "Instagram-only Morphe patches combining Piko, HushGram, and community PRs cleanly"
-        source = "https://github.com/kuntal-devrat/Melo"
-        author = "kuntal-devrat"
-        contact = "https://github.com/kuntal-devrat/Melo/issues"
-        website = "https://github.com/kuntal-devrat/Melo"
+        name = "Vetra"
+        description = "Instagram Morphe patches built on Melo with iOS 26 Liquid Glass, DM header glass, Reels comfort gestures, embed viewer presets, and full Turkish support"
+        source = "https://github.com/K1at3s/melo-instagram-patches"
+        author = "K1at3s"
+        contact = "https://github.com/K1at3s/melo-instagram-patches/issues"
+        website = "https://github.com/K1at3s/melo-instagram-patches"
         license = "GNU General Public License v3.0"
     }
 }

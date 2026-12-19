@@ -1,10 +1,39 @@
 <p align="center">
-  <img src="assets/melo-logo.png" width="112" alt="Melo logo">
+  <img src="assets/melo-logo.png" width="112" alt="Vetra logo">
 </p>
 
-# Melo
+# Vetra
 
-Instagram patches for [Morphe](https://morphe.software), built on [Piko](https://github.com/crimera/piko) with selected features from [HushGram](https://github.com/SysAdminDoc/HushGram) and community pull requests.
+**Vetra** is a custom Instagram patch bundle for [Morphe](https://morphe.software), built on top of the **[Melo](https://github.com/kuntal-devrat/Melo)** infrastructure (which itself builds on [Piko](https://github.com/crimera/piko), [HushGram](https://github.com/SysAdminDoc/HushGram), [southstar21](https://github.com/southstar21dev/southstar21-patches), and community pull requests).
+
+Vetra extends Melo with a refined iOS 26 Liquid Glass experience, real refracting glass & progressive blur on DM headers, Reels comfort gestures, embed viewer link presets with live clipboard rewriting, Instants vault fixes, and complete Turkish (`tr-TR`) localization.
+
+---
+
+## What's New in Vetra (Built on Melo)
+
+- **iOS 26 Liquid Glass Overhaul:**
+  - Dual-layer AGSL bezel/body optical refraction, dark graphite glass material (`#141619`), refined iPhone floating pill proportions (`54dp` height, `22dp` side margin, `34dp` bottom gap), translucent glass search pill in Settings, and single-fire haptic feedback fix.
+  - Reels samples the live video above the pill so the glass stays translucent instead of turning black, while stopping the Reels viewport cleanly above the pill so Instagram's native Litho caption, author, and right rail never clip or overlap.
+- **iOS 26 Glass DM Header (`Cam DM üst barı`):**
+  - Uses the real `HeaderGlass` AGSL shader + `GlassButtonDrawable` engine on the DM chat header buttons (`<`, Blend, Audio Call, Video Call) as separate non-overlapping refracting circles with press-swell spring physics.
+  - Adds a 4-level progressive `EdgeBlurView` behind the DM header and pulls `message_list` seamlessly underneath it so chat messages scroll softly behind the frosted header with zero hard cutoff, while keeping the bottom composer bar stock.
+- **Reels Comfort Pack (`Reels comfort`):**
+  - **Edge swipe gestures:** Drag along the left edge for screen brightness and along the right edge for media volume without accidentally scrolling Reels.
+  - **Long-press clean view:** Press and hold a Reel to temporarily hide all overlays and watch distraction-free.
+  - **Auto-scroll:** Automatically advances to the next Reel when playback finishes.
+  - All three options include live toggles in **Vetra Settings → Reels** (no app restart required).
+- **iOS-Style Animations:**
+  - Lightweight GPU-matrix swipe depth on Reels' vertical pager (`PageFx`) and horizontal slide page transitions in Vetra Settings, with zero tab-switch stutter.
+- **Embed Viewer Presets & Foreground Clipboard Rewriter:**
+  - Built-in embed viewer link presets (`kkinstagram.com` default, `vxinstagram.com`, `ddinstagram.com`, `eeinstagram.com`, `zzinstagram.com`, `instagramez.com`, custom, or off) covering both `/reel/` and `/<username>/reel/` paths.
+  - Foreground Main-Looper `ClipboardManager` rewriter ensures copied Reels and post links rewrite reliably even when Instagram bypasses permalink hooks.
+- **Instants (Şipşaklar) Vault Fixes:**
+  - Filters out and purges Instagram's anonymous `@Biri` NUX demo stock cards, adds `upsert` + thumbnail prefetching, and prevents silent vault deletion on transient load failures.
+- **Full Turkish (`tr-TR`) Localization & UI Polish:**
+  - 100% Turkish translation coverage across all Vetra settings and a dedicated vector icon for **Local Plus**.
+
+---
 
 ## Target Compatibility
 
@@ -19,30 +48,32 @@ Instagram patches for [Morphe](https://morphe.software), built on [Piko](https:/
 1. Open **Morphe Manager** → **Settings** → **Patch Sources** → **Add source**.
 2. Enter the repository URL:
    ```text
-   https://github.com/kuntal-devrat/Melo
+   https://github.com/K1at3s/melo-instagram-patches
    ```
-   *(Direct bundle JSON URL: `https://raw.githubusercontent.com/kuntal-devrat/Melo/main/patches-bundle.json`, or switch to **Use pre-releases** / `https://raw.githubusercontent.com/kuntal-devrat/Melo/dev/patches-bundle.json` for `dev` builds)*
+   *(Direct bundle JSON URL: `https://raw.githubusercontent.com/K1at3s/melo-instagram-patches/main/patches-bundle.json`)*
 3. Select your Instagram `458.0.0.58.163` `.apkm` split bundle, choose your patches, and patch.
 
-Prebuilt `.mpp` bundles are also available on [GitHub Releases](https://github.com/kuntal-devrat/Melo/releases).
+Prebuilt `.mpp` bundles are built automatically on every push via [GitHub Actions](https://github.com/K1at3s/melo-instagram-patches/actions) (`vetra-patches-bundle`) and published on [GitHub Releases](https://github.com/K1at3s/melo-instagram-patches/releases).
 
-## Included Patches (84)
+---
+
+## Included Patches (85)
 
 > [!WARNING]
 > **Account safety note:** Most visual, navigation, and privacy patches run strictly on-device. However, **`Custom color for Notes text & bubble`** sends non-standard custom hex colors to Instagram's servers when posting a Note, which carries a higher risk of server-side flags or account restrictions. Enable and use custom Note colors at your own risk (testing on a secondary account first is recommended).
 
 | Patch | Description | Default | Source |
 | :--- | :--- | :--- | :--- |
-| `Add settings` | Adds Melo settings inside Instagram | On | Piko |
+| `Add settings` | Adds Vetra settings inside Instagram with full EN/TR localization | On | Piko + Melo + Vetra |
 | `App lock` | Guards Instagram behind fingerprint, face, or screen lock with configurable re-lock timeout and hidden recent-apps preview (toggle off by default in Security) | On | [HazyArc14](https://github.com/HazyArc14) / [PilaScat](https://github.com/PilaScat) ([piko#2245](https://github.com/crimera/piko/pull/2245), [#2318](https://github.com/crimera/piko/pull/2318)) + [Hushfeed](https://github.com/SysAdminDoc/hushfeed) |
 | `Change app icon` | Changes the launcher icon | On | Piko |
 | `Change like animation` | Selects from built-in like animations | On | Piko |
-| `Clone` | Changes package name (`com.instagram.android.melo`) and app name (`Melo Instagram`) for side-by-side install | Off | Piko |
+| `Clone` | Changes package name (`com.instagram.android.vetra`) and app name (`Vetra Instagram`) for side-by-side install | Off | Piko + Vetra |
 | `Copy comment` | Adds buttons to copy comments and commenter usernames on posts and reels | On | Piko |
-| `Custom color for Notes text & bubble` | Adds custom text and thought-bubble color swatches directly inside the Notes Bubble Editor color pager (page 1 slots 1–2, shifting IG swatches right across an extra section). **Higher account risk:** sends custom color values to Instagram servers | On *(toggle off by default in Melo Settings)* | [ViictorNunes](https://github.com/ViictorNunes) ([piko#2088](https://github.com/crimera/piko/pull/2088)) + Melo |
+| `Custom color for Notes text & bubble` | Adds custom text and thought-bubble color swatches directly inside the Notes Bubble Editor color pager. **Higher account risk:** sends custom color values to Instagram servers | On *(toggle off by default in Vetra Settings)* | [ViictorNunes](https://github.com/ViictorNunes) ([piko#2088](https://github.com/crimera/piko/pull/2088)) + Melo |
 | `Custom emoji font` | Imports or deletes a custom emoji font | On | Piko |
 | `Custom font` | Replaces the app font from storage | On | Piko |
-| `Custom sharing domain` | Rewrites share domains for posts, reels, and stories | On | Piko |
+| `Custom sharing domain` | Rewrites share & copied clipboard links for posts, reels, and stories with embed viewer presets (`kkinstagram.com` default, `vx`, `dd`, `ee`, `zz`, `instagramez`, custom) | On | Piko + Vetra |
 | `Customise story ring size` | Customizes story ring dimensions | On | Piko |
 | `Customise story timestamp` | Customizes story timestamp display | On | Piko |
 | `Customize navigation bar` | Reorders or hides tabs in the bottom navigation bar | On | Piko |
@@ -71,7 +102,7 @@ Prebuilt `.mpp` bundles are also available on [GitHub Releases](https://github.c
 | `Fix story position` | Removes doubled top status-bar offset in modal stories | On | [SaintMusa](https://github.com/SaintMusa) ([piko#2438](https://github.com/crimera/piko/pull/2438)) |
 | `Focus Lock` | Locks Reels/Explore blocking for a selected duration | On | Piko |
 | `Friendship status indicator` | Shows follow-back indicators on profiles and lists | On | Piko |
-| `Glass navigation bar` | Replaces the bottom tab bar with an iOS 26 Liquid Glass pill (live blur, edge refraction, glide gestures, header blur, 120 FPS ambient glass comments & share sheets, and solid/legacy device fallback; toggle off by default in Appearance) | On | [southstar21](https://github.com/southstar21dev/southstar21-patches) + [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) + Melo |
+| `Glass navigation bar` | iOS 26 Liquid Glass floating pill, dual-layer AGSL optics, DM header glass buttons & progressive top blur, Home/Explore header blur, Reels live top-edge sampling, iOS swipe/settings animations, and legacy fallback | On | [southstar21](https://github.com/southstar21dev/southstar21-patches) + [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) + Melo + Vetra |
 | `Hidden chats` | Moves selected DM threads into a separate inbox | On | Piko |
 | `Hide Reels comment bar` | Hides the comment bar at the bottom of Reels | On | Piko |
 | `Hide Reels follow button` | Hides the follow button on Reels | On | Piko |
@@ -89,7 +120,7 @@ Prebuilt `.mpp` bundles are also available on [GitHub Releases](https://github.c
 | `Hide suggested content` | Hides suggested posts, reels, and threads | On | Piko |
 | `Improve image viewing` | Requests full-resolution image variants | On | Piko |
 | `Inbox lock` | Guards the DM inbox behind biometric or device lock | On | Piko |
-| `Keep a seek bar on Reels` | Shows seek bar on all Reels including short and photo-with-music reels, with timestamp label, button/vertical-swipe pass-through, and placement/touch options in Liquid Glass settings (toggle off by default in Reels) | On | [HushGram](https://github.com/SysAdminDoc/HushGram) |
+| `Keep a seek bar on Reels` | Shows seek bar on all Reels including short and photo-with-music reels, with timestamp label, button/vertical-swipe pass-through, and placement/touch options | On | [HushGram](https://github.com/SysAdminDoc/HushGram) |
 | `Limit feed to following profiles` | Restricts the home feed to followed profiles | On | Piko |
 | `Loop story` | Loops the current story instead of advancing | On | Piko |
 | `Make ephemeral media permanent` | Preserves unexpired view-once/replayable media as permanent | On | Piko |
@@ -100,12 +131,13 @@ Prebuilt `.mpp` bundles are also available on [GitHub Releases](https://github.c
 | `Open links externally` | Opens links in the default system browser | On | Piko |
 | `Pause Reels watch history` | Stops reporting Reels watch time | On | Piko |
 | `Recommended flags` | Curated MobileConfig flag presets | On | Piko |
+| `Reels comfort` | Adds left/right edge brightness & volume swipe gestures, long-press clean view, and Reels auto-scroll with live toggles in Vetra Settings | On | Vetra |
 | `Remove empty bottom space` | Removes extra bottom padding under the navigation bar | On | Piko |
 | `Resume Reels after scrolling` | Resumes Reels playback positions after scrolling back | On | Piko |
 | `Rounded media corners in feed and story` | Rounds feed/story media corners and optionally enables carousel peek (toggles off by default in Story and Posts) | On | [vippium](https://github.com/vippium) ([piko#2432](https://github.com/crimera/piko/pull/2432)) |
 | `Sanitize share links` | Removes tracking parameters from shared URLs | On | Piko |
 | `Save chat photos and videos` | Adds native Save to long-press menu on plain gallery photos and videos in DMs (toggle off by default in Downloads) | On | [jizzy002](https://github.com/jizzy002) ([HushGram#1040](https://github.com/SysAdminDoc/HushGram/pull/1040)) |
-| `Save Instants` | Archives viewed Instants locally | On | Piko |
+| `Save Instants` | Archives viewed Instants locally with anonymous NUX demo filtering and thumbnail prefetching | On | Piko + Vetra |
 | `Save deleted messages` | Stores incoming DMs locally with deleted-message inbox and inline chat retention | On | Piko + [kuntal-devrat](https://github.com/kuntal-devrat) ([piko#2539](https://github.com/crimera/piko/pull/2539)) |
 | `Save media comment` | Adds a download button to media comments | On | Piko |
 | `Send keyboard GIFs` | Sends GIFs from system keyboards directly in DMs | On | Piko |
@@ -117,6 +149,8 @@ Prebuilt `.mpp` bundles are also available on [GitHub Releases](https://github.c
 | `View live anonymously` | Prevents joining viewer lists in Livestreams | On | Piko |
 | `View stories anonymously` | Prevents appearing in story viewer lists | On | Piko |
 | `View story mentions` | Displays visible and hidden story mentions | On | Piko |
+
+---
 
 ## Building from Source
 
@@ -134,5 +168,5 @@ The built bundle is written to `patches/build/libs/patches-<version>.mpp`.
 
 ## Attribution & License
 
-Melo is licensed under the **GNU General Public License v3.0** ([LICENSE](LICENSE)).  
-Upstream credits and attribution notices from Piko, HushGram, Morphe, ReVanced, and community contributors are maintained in [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
+Vetra is built upon **[Melo](https://github.com/kuntal-devrat/Melo)** and is licensed under the **GNU General Public License v3.0** ([LICENSE](LICENSE)).  
+Upstream credits and attribution notices from Melo, Piko, HushGram, southstar21, Morphe, ReVanced, and community contributors are maintained in [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
