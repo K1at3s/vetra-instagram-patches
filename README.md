@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/melo-logo.png" width="112" alt="Vetra logo">
+  <img src="assets/vetra-logo.png" width="112" alt="Vetra logo">
 </p>
 
 # Vetra
