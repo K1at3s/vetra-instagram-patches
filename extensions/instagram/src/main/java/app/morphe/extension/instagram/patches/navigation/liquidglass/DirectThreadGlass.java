@@ -63,6 +63,7 @@ final class DirectThreadGlass {
         final int rightButtons;
         final int composerContainer;
         final int composerControls;
+        final int composerTextarea;
 
         Ids(Activity activity) {
             Resources res = activity.getResources();
@@ -72,6 +73,7 @@ final class DirectThreadGlass {
             rightButtons = id(res, pkg, "header_right_buttons");
             composerContainer = id(res, pkg, "row_thread_composer_container");
             composerControls = id(res, pkg, "row_thread_composer_controls_container");
+            composerTextarea = id(res, pkg, "row_thread_composer_textarea_container");
         }
 
         private static int id(Resources res, String pkg, String name) {
@@ -138,10 +140,10 @@ final class DirectThreadGlass {
                 lastW = b.width();
                 lastH = b.height();
                 lastDark = dark;
-                fillPaint.setColor(dark ? 0xA816181D : 0xB8FFFFFF);
-                int topRim = dark ? 0x52FFFFFF : 0x80FFFFFF;
-                int midRim = dark ? 0x1AFFFFFF : 0x24000000;
-                int botRim = dark ? 0x38FFFFFF : 0x38000000;
+                fillPaint.setColor(dark ? 0xB8181B21 : 0xCCFFFFFF);
+                int topRim = dark ? 0x6EFFFFFF : 0x90FFFFFF;
+                int midRim = dark ? 0x22FFFFFF : 0x28000000;
+                int botRim = dark ? 0x45FFFFFF : 0x40000000;
                 rimPaint.setShader(new LinearGradient(
                         cx - r, cy - r, cx + r, cy + r,
                         new int[]{topRim, midRim, botRim},
@@ -212,9 +214,9 @@ final class DirectThreadGlass {
                 lastW = b.width();
                 lastH = b.height();
                 lastDark = dark;
-                fillPaint.setColor(dark ? 0xC41A1C21 : 0xD4F5F6F8);
-                int topRim = dark ? 0x42FFFFFF : 0x70FFFFFF;
-                int botRim = dark ? 0x1EFFFFFF : 0x20000000;
+                fillPaint.setColor(dark ? 0xCC1C1F26 : 0xDCFFFFFF);
+                int topRim = dark ? 0x5AFFFFFF : 0x88FFFFFF;
+                int botRim = dark ? 0x28FFFFFF : 0x28000000;
                 rimPaint.setShader(new LinearGradient(
                         rect.left, rect.top, rect.left, rect.bottom,
                         topRim, botRim, Shader.TileMode.CLAMP
@@ -286,10 +288,9 @@ final class DirectThreadGlass {
                     scanAndApply(dark);
                 } else if (headerLive) {
                     syncTheme(dark);
-                    // Re-check composer if Instagram lazily inflated or swapped it.
-                    View composer = activeComposer != null ? activeComposer.get() : null;
-                    if ((composer == null || !composer.isAttachedToWindow()) && now - lastScanAt >= SCAN_INTERVAL_MS) {
+                    if (now - lastScanAt >= SCAN_INTERVAL_MS) {
                         lastScanAt = now;
+                        applyHeader(header, dark);
                         applyComposer(dark);
                     }
                 }
@@ -343,7 +344,7 @@ final class DirectThreadGlass {
         }
 
         private void applyComposer(boolean dark) {
-            if (ids == null || ids.composerControls == 0) return;
+            if (ids == null) return;
             if (ids.composerContainer != 0) {
                 View outer = decor.findViewById(ids.composerContainer);
                 if (outer != null && outer.isShown()) {
@@ -351,16 +352,21 @@ final class DirectThreadGlass {
                     outer.setBackgroundColor(Color.TRANSPARENT);
                 }
             }
-            View controls = decor.findViewById(ids.composerControls);
-            if (controls == null || !controls.isShown()) return;
-            activeComposer = new WeakReference<>(controls);
-            saveOnce(controls);
+            View target = ids.composerControls != 0 ? decor.findViewById(ids.composerControls) : null;
+            if (target == null || !target.isShown()) {
+                target = ids.composerTextarea != 0 ? decor.findViewById(ids.composerTextarea) : null;
+            }
+            if (target == null || !target.isShown()) return;
+            activeComposer = new WeakReference<>(target);
+            saveOnce(target);
             if (composerPill == null) {
                 composerPill = new GlassPillDrawable(density, dark);
             } else {
                 composerPill.setDark(dark);
             }
-            controls.setBackground(composerPill);
+            if (target.getBackground() != composerPill) {
+                target.setBackground(composerPill);
+            }
         }
 
         private void applyCircle(View button, boolean dark) {

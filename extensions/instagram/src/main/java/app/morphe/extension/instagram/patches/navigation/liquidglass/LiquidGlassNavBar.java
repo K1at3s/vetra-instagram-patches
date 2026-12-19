@@ -108,6 +108,19 @@ public final class LiquidGlassNavBar {
         return original;
     }
 
+    public static void onAnyActivityResumed(Activity activity) {
+        if (activity == null) return;
+        String name = activity.getClass().getName();
+        if (name.startsWith("app.morphe.")) return;
+        try {
+            if (effectsActive()) {
+                DirectThreadGlass.watch(activity);
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "Failed to watch for DM glass", t);
+        }
+    }
+
     public static void onMainActivityReady(Activity activity) {
         if (activity == null) return;
         try {

@@ -62,6 +62,7 @@ public final class GlassNavigationBar {
                             || app.morphe.extension.instagram.settings.SettingsStatus.sanitizeShareLinks) {
                         app.morphe.extension.instagram.patches.Links.registerClipboardRewriter(activity);
                     }
+                    LiquidGlassNavBar.onAnyActivityResumed(activity);
                     if (!MAIN_ACTIVITY.equals(activity.getClass().getName())) return;
                     LiquidGlassNavBar.onMainActivityReady(activity);
                     if (LiquidGlassNavBar.barActive()) {
