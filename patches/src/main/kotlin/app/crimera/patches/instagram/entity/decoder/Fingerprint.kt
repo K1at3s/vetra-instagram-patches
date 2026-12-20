@@ -26,7 +26,8 @@ object EditMediaInfoGetCurrentMediaIdFingerprint : Fingerprint(
         opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
         // Current media index.
         fieldAccess(type = "I", opcode = Opcode.IGET, location = MatchAfterImmediately()),
-        opcode(Opcode.IF_LTZ, location = MatchAfterImmediately()),
+        // Newer builds insert a const between the index read and the bounds check.
+        opcode(Opcode.IF_LTZ, location = MatchAfterWithin(3)),
         fieldAccess(type = "Ljava/util/List;", opcode = Opcode.IGET_OBJECT, location = MatchAfterImmediately()),
         methodCall(smali = "Ljava/util/List;->size()I", location = MatchAfterImmediately()),
         opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
