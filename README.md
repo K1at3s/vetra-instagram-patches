@@ -2,7 +2,13 @@
   <img src="assets/vetra-logo.png" width="112" alt="Vetra logo">
 </p>
 
-# Vetra
+<h1 align="center">Vetra</h1>
+
+<p align="center">
+  <a href="https://morphe.software/add-source?github=K1at3s/vetra-instagram-patches">
+    <img src="assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
+  </a>
+</p>
 
 **Vetra** is a custom Instagram patch bundle for [Morphe](https://morphe.software), built on top of the **[Melo](https://github.com/kuntal-devrat/Melo)** infrastructure (which itself builds on [Piko](https://github.com/crimera/piko), [HushGram](https://github.com/SysAdminDoc/HushGram), [southstar21](https://github.com/southstar21dev/southstar21-patches), and community pull requests).
 
@@ -44,6 +50,8 @@ Vetra extends Melo with a refined iOS 26 Liquid Glass experience, real refractin
 | **Morphe Patcher** | `2.8.2` (Morphe Manager `2.10.2+`) |
 
 ## Using in Morphe Manager
+
+Tap **Add to Morphe** above to add the repository in one tap, or add it manually:
 
 1. Open **Morphe Manager** → **Settings** → **Patch Sources** → **Add source**.
 2. Enter the repository URL:
