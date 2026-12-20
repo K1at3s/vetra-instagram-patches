@@ -163,8 +163,11 @@ val mainFeedActionBarButtonPatch =
                     }
                     .map { (index, _) -> method to index }
             }
-            val (method, index) = containers.singleOrNull()
-                ?: throw PatchException("Expected one main feed action button container")
+            // The same container field is read in several methods; any read passes the same view,
+            // so prefer the binding method and inject once instead of requiring a unique read.
+            val (method, index) = containers.firstOrNull { (candidate, _) -> candidate.name == binding.name }
+                ?: containers.firstOrNull()
+                ?: throw PatchException("Expected a main feed action button container")
             val layoutRegister = method.getInstruction(index).registersUsed.first()
             method.addInstruction(
                 index + 1,
