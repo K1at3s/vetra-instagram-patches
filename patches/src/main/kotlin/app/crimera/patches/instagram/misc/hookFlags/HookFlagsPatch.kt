@@ -167,18 +167,16 @@ private fun forceEntrypointGate() {
         returnType = "Z",
     ).matchAll(0..1).firstOrNull() ?: return
     val method = match.method
-    val implementation = method.implementation ?: return
-    val parameters0 = method.parameters.size + if (AccessFlags.STATIC.isSet(method.accessFlags)) 0 else 1
-    val register = implementation.registerCount - 1
-    if (register < parameters0) return // no spare local register to test in
+    val localCount = method.p0Register
+    if (localCount < 1) return // no spare local register to test in
     method.addInstructions(
         0,
         """
         invoke-static {}, $HOOK_FLAGS_DESCRIPTOR->localPlusEnabled()Z
-        move-result v$register
-        if-eqz v$register, :original
-        const/4 v$register, 0x1
-        return v$register
+        move-result v0
+        if-eqz v0, :original
+        const/4 v0, 0x1
+        return v0
         """.trimIndent(),
         ExternalLabel("original", method.getInstruction(0)),
     )

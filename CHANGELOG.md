@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.2.2
+- Fixed fatal `VerifyError` and `NullPointerException` crash on startup/main feed in `X.06nV.A00` (`HookFlagsPatch.forceEntrypointGate` was writing `localPlusEnabled()` into parameter register `v3`/`UserSession` instead of local register `v0`)
+
 ## v0.2.1
 - Fixed resting selection capsule overflowing past the outer Liquid Glass pill edge on leftmost/rightmost tabs in southstar21 style (`LiquidGlassLens.drawDrop` & `clampX`) so the capsule keeps uniform inset inside the pill at rest
 
