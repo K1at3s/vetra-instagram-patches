@@ -21,7 +21,6 @@ import com.android.tools.smali.dexlib2.Opcode
 object EditMediaInfoGetCurrentMediaIdFingerprint : Fingerprint(
     definingClass = EDIT_MEDIA_INFO_FRAGMENT_CLASS,
     returnType = "Ljava/lang/String;",
-    parameters = listOf(EDIT_MEDIA_INFO_FRAGMENT_CLASS),
     filters = listOf(
         fieldAccess(definingClass = "this", opcode = Opcode.IGET_OBJECT, location = MatchFirst()),
         opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
