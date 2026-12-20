@@ -22,12 +22,12 @@ object EditMediaInfoGetCurrentMediaIdFingerprint : Fingerprint(
     definingClass = EDIT_MEDIA_INFO_FRAGMENT_CLASS,
     returnType = "Ljava/lang/String;",
     filters = listOf(
-        fieldAccess(definingClass = "this", opcode = Opcode.IGET_OBJECT, location = MatchFirst()),
+        fieldAccess(opcode = Opcode.IGET_OBJECT, location = MatchFirst()),
         opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
         // Current media index.
         fieldAccess(type = "I", opcode = Opcode.IGET, location = MatchAfterImmediately()),
         opcode(Opcode.IF_LTZ, location = MatchAfterImmediately()),
-        fieldAccess(definingClass = "this", type = "Ljava/util/List;", opcode = Opcode.IGET_OBJECT, location = MatchAfterImmediately()),
+        fieldAccess(type = "Ljava/util/List;", opcode = Opcode.IGET_OBJECT, location = MatchAfterImmediately()),
         methodCall(smali = "Ljava/util/List;->size()I", location = MatchAfterImmediately()),
         opcode(Opcode.MOVE_RESULT, location = MatchAfterImmediately()),
         opcode(Opcode.IF_GE, location = MatchAfterImmediately()),
