@@ -71,6 +71,7 @@ val preserveUnknownFriendshipStatusPatch = patch(
         ).originalMethod
         val updater = Fingerprint(
             isStatic = true,
+            parameters = emptyList(),
             returnType = "V",
             filters = listOf(methodCall(reference = currentUserSetter)),
         ).originalMethod
