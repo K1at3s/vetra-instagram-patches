@@ -49,8 +49,9 @@ val decoderEntity =
                     )
                 if (targetVersionCode != 386514750) {
                     throw PatchException(
-                        "This patch bundle is designed for Instagram 459.1.0.56.68 (versionCode 386514750). "\
-                        "Detected versionCode: $targetVersionCode. Aborting to prevent data loss or unexpected behavior."
+                        "This patch bundle is designed for Instagram 459.1.0.56.68 " +
+                            "(versionCode 386514750). Detected versionCode: $targetVersionCode. " +
+                            "Aborting to prevent data loss or unexpected behavior."
                     )
                 }
             }
