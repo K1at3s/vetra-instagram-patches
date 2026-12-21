@@ -8,14 +8,16 @@ package app.crimera.patches.instagram.entity.decoder
 
 import app.crimera.patches.instagram.entity.originalSoundDataIntf.OriginalSoundMapperFingerprint
 import app.crimera.patches.instagram.misc.extension.sharedExtensionPatch
+import app.crimera.patches.instagram.utils.Constants
 import app.crimera.patches.instagram.utils.Constants.ENTITY_CLASS
 import app.crimera.patches.instagram.utils.typeReference
 import app.crimera.utils.changeFirstString
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.SupportedAbi.ARM64_V8A
+import app.morphe.patcher.patch.resourceXml
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
-import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21t
 import kotlin.properties.Delegates
 
 internal val MEDIA_CLASS_NAME: String
@@ -40,17 +42,18 @@ val decoderEntity =
 
         execute {
             // Guard: reject patching if the target APK versionCode does not match the
-            // expected version (459.1.0.56.68 / 386514750). This prevents silently
-            // applying patches to an incompatible Instagram APK version.
+            // one declared in COMPATIBILITY_INSTAGRAM. Prevents applying patches to an
+            // incompatible Instagram APK version.
+            val expectedVersionCode = Constants.COMPATIBILITY_INSTAGRAM.targets.first().versionCodes[ARM64_V8A]
             resourceXml("AndroidManifest.xml").use { manifest ->
                 val targetVersionCode = manifest.root.attribute("android:versionCode")?.toInt()
                     ?: throw PatchException(
                         "Cannot determine target APK versionCode; AndroidManifest.xml not found or malformed."
                     )
-                if (targetVersionCode != 386514750) {
+                if (targetVersionCode != expectedVersionCode) {
                     throw PatchException(
-                        "This patch bundle is designed for Instagram 459.1.0.56.68 " +
-                            "(versionCode 386514750). Detected versionCode: $targetVersionCode. " +
+                        "This patch bundle is designed for Instagram ${Constants.COMPATIBILITY_INSTAGRAM.targets.first().version} " +
+                            "(versionCode $expectedVersionCode). Detected versionCode: $targetVersionCode. " +
                             "Aborting to prevent data loss or unexpected behavior."
                     )
                 }
