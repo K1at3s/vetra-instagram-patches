@@ -69,27 +69,8 @@ val preserveUnknownFriendshipStatusPatch = patch(
             returnType = "V",
             filters = listOf(literal("is_following_current_user".hashCode())),
         ).originalMethod
-        val updater = Fingerprint(
-            isStatic = true,
-            parameters = emptyList(),
-            returnType = "V",
-            filters = listOf(methodCall(reference = currentUserSetter)),
-        ).originalMethod
-        // Suggested-user updates read the cached field populated by the LiveTree refresh.
-        val followedByField = Fingerprint(
-            definingClass = USER_MODEL_CLASS_NAME,
-            isStatic = true,
-            parameters = listOf(USER_MODEL_CLASS_NAME, "[I"),
-            returnType = "V",
-            filters = listOf(
-                literal("followed_by".hashCode()),
-                methodCall(name = "getOptionalBooleanValueByHashCode", location = MatchAfterImmediately()),
-                opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
-                fieldAccess(type = BOXED_BOOLEAN, opcode = Opcode.IPUT_OBJECT, location = MatchAfterImmediately()),
-            ),
-        ).instructionMatches.last().fieldReference
-
-        fun updaterCall() = methodCall(reference = updater, location = MatchAfterImmediately())
+        // 459 inlined the static updater wrapper; callers call currentUserSetter directly.
+        fun updaterCall() = methodCall(reference = currentUserSetter, location = MatchAfterImmediately())
 
         // A null followed-by keeps the existing relationship.
         Fingerprint(
