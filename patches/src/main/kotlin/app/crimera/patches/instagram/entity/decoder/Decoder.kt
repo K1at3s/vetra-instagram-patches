@@ -44,7 +44,8 @@ val decoderEntity =
             // Guard: reject patching if the target APK versionCode does not match the
             // one declared in COMPATIBILITY_INSTAGRAM. Prevents applying patches to an
             // incompatible Instagram APK version.
-            val expectedVersionCode = Constants.COMPATIBILITY_INSTAGRAM.targets.first().versionCodes[ARM64_V8A]
+            val expectedVersionCode = Constants.COMPATIBILITY_INSTAGRAM.targets.first().versionCodes?.get(ARM64_V8A)
+                ?: throw PatchException("No expected versionCode configured for $ARM64_V8A.")
             resourceXml("AndroidManifest.xml").use { manifest ->
                 val targetVersionCode = manifest.root.attribute("android:versionCode")?.toInt()
                     ?: throw PatchException(
