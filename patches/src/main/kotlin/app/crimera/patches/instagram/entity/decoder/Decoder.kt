@@ -15,6 +15,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21t
 import kotlin.properties.Delegates
 
 internal val MEDIA_CLASS_NAME: String
@@ -30,14 +31,30 @@ var CURRENT_MEDIA_FIELD: FieldReference by Delegates.notNull()
     private set
 
 var COMMENT_BUTTON_CLASS: String by Delegates.notNull()
-    private set
 
 val decoderEntity =
     patch(
         description = "This patch is used hold class and field names that are commonly used",
     ) {
         dependsOn(sharedExtensionPatch)
+
         execute {
+            // Guard: reject patching if the target APK versionCode does not match the
+            // expected version (459.1.0.56.68 / 386514750). This prevents silently
+            // applying patches to an incompatible Instagram APK version.
+            resourceXml("AndroidManifest.xml").use { manifest ->
+                val targetVersionCode = manifest.root.attribute("android:versionCode")?.toInt()
+                    ?: throw PatchException(
+                        "Cannot determine target APK versionCode; AndroidManifest.xml not found or malformed."
+                    )
+                if (targetVersionCode != 386514750) {
+                    throw PatchException(
+                        "This patch bundle is designed for Instagram 459.1.0.56.68 (versionCode 386514750). "\
+                        "Detected versionCode: $targetVersionCode. Aborting to prevent data loss or unexpected behavior."
+                    )
+                }
+            }
+
             CURRENT_MEDIA_FIELD = EditMediaInfoGetCurrentMediaIdFingerprint.instructionMatches[2].fieldReference
             MEDIA_ADD_INFO_CLASS_NAME = CURRENT_MEDIA_FIELD.definingClass
 
