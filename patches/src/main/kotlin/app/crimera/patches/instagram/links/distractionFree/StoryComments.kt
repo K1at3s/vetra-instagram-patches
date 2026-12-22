@@ -20,7 +20,7 @@ import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -72,7 +72,7 @@ internal fun hideStoryComments(preferenceCall: String) {
             if (cast.opcode != Opcode.CHECK_CAST) return@firstNotNullOfOrNull null
             val castType = cast.getReference<TypeReference>()?.toString() ?: return@firstNotNullOfOrNull null
             // The cleared holder holds a row of views of one interface type.
-            val holderFields = classDefBy(castType).instanceFields
+            val holderFields = classDefByOrNull(castType)?.instanceFields ?: return@firstNotNullOfOrNull null
             if (holderFields.groupingBy { it.type }.eachCount().values.none { it >= 4 }) return@firstNotNullOfOrNull null
             val callIndex = (castIndex + 1 until minOf(code.size, castIndex + 16)).firstOrNull { index ->
                 val reference = (code[index] as? ReferenceInstruction)?.reference as? MethodReference
