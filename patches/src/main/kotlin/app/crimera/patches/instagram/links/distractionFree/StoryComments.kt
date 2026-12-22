@@ -20,6 +20,7 @@ import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -54,7 +55,8 @@ internal fun hideStoryComments(preferenceCall: String) {
 
     val display = storyComponentType("StoryCommentsDisplayViewComponent")
     // 459 merges every story component binding into one dispatcher. The display branch
-    // tests the holder, casts it, then clears all comment providers via a static helper.
+    // casts the holder, then clears all comment providers via a static helper whose
+    // target class holds a row of view fields.
     val displayCandidates = storyBindingFingerprint(
         display,
         filters = listOf(
@@ -66,10 +68,12 @@ internal fun hideStoryComments(preferenceCall: String) {
         ),
     ).matchAll(1..Int.MAX_VALUE)
     val binding = displayCandidates.firstOrNull { candidate ->
-        val instanceType = candidate.instructionMatches[0].instruction.getReference<TypeReference>()?.toString()
         val castType = candidate.instructionMatches[2].instruction.getReference<TypeReference>()?.toString()
-        val callParameter = candidate.instructionMatches[3].methodReference.parameterTypes.firstOrNull()?.toString()
-        instanceType != null && instanceType == castType && castType == callParameter
+            ?: return@firstOrNull false
+        val call = candidate.instructionMatches[3].methodReference
+        if (call.parameterTypes.firstOrNull()?.toString() != castType) return@firstOrNull false
+        // The cleared holder holds several views of one interface type.
+        classDefBy(castType).instanceFields.groupingBy { it.type }.eachCount().values.any { it >= 4 }
     } ?: throw PatchException("Unexpected story comment display binding")
     val hidden = binding.instructionMatches[1].instruction.registersUsed.singleOrNull()
         ?: throw PatchException("Expected one story comment display state register")
