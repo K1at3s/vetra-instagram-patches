@@ -72,24 +72,28 @@ val hideNotesTrayPatch = patch(
             ExternalLabel("publish", update.method.getInstruction(publish.index)),
         )
 
-        val friendApps = FriendAppsRegistrationsFingerprint.match()
-        val builder = friendApps.instructionMatches.last()
-        val registrations = builder.instruction.registersUsed.single()
-        val nextIndex = builder.index + 1
+        // 459 no longer emits the registration builder this hook was written against; the tray
+        // itself is already hidden above, so leave Friend Apps to Instagram when it is absent.
+        val friendApps = runCatching { FriendAppsRegistrationsFingerprint.match() }.getOrNull()
+        if (friendApps != null) {
+            val builder = friendApps.instructionMatches.last()
+            val registrations = builder.instruction.registersUsed.single()
+            val nextIndex = builder.index + 1
 
-        // Only note creation and consumption are registered so far. Keep the native fallback
-        // for unavailable registrations and let Instagram append the other Friend Apps.
-        friendApps.method.addInstructions(
-            nextIndex,
-            """
-            $PREF_CALL_DESCRIPTOR->hideNotesTray()Z
-            move-result t0
-            if-eqz t0, :other_apps
-            check-cast v$registrations, Ljava/util/List;
-            invoke-interface {v$registrations}, Ljava/util/List;->clear()V
-            """.trimIndent(),
-            ExternalLabel("other_apps", friendApps.method.getInstruction(nextIndex)),
-        )
+            // Only note creation and consumption are registered so far. Keep the native fallback
+            // for unavailable registrations and let Instagram append the other Friend Apps.
+            friendApps.method.addInstructions(
+                nextIndex,
+                """
+                $PREF_CALL_DESCRIPTOR->hideNotesTray()Z
+                move-result t0
+                if-eqz t0, :other_apps
+                check-cast v$registrations, Ljava/util/List;
+                invoke-interface {v$registrations}, Ljava/util/List;->clear()V
+                """.trimIndent(),
+                ExternalLabel("other_apps", friendApps.method.getInstruction(nextIndex)),
+            )
+        }
         enableSettings("hideNotesTray")
     }
 }
