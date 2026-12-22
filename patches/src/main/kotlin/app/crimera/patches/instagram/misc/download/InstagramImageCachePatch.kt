@@ -56,8 +56,10 @@ internal val instagramImageCachePatch = patch {
         val json = disk.instructionMatches[5]
         val readBytes = disk.instructionMatches.last()
         val instructions = disk.method.implementation!!.instructions.toList()
-        val imageRegister = image.instruction.registersUsed.single()
-        val (cacheRegister, keyRegister, _) = read.instruction.registersUsed
+        val imageRegister = image.instruction.registersUsed.first()
+        val readRegisters = read.instruction.registersUsed
+        val cacheRegister = readRegisters[0]
+        val keyRegister = readRegisters[1]
         val metadata = instructions.subList(optional.index + 1, json.index)
             .mapNotNull { it.getReference<FieldReference>() }
             .distinctBy { it.toString() }
