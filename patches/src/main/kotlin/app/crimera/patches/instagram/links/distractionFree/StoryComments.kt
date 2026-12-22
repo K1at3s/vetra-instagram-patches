@@ -25,7 +25,10 @@ import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 internal fun hideStoryComments(preferenceCall: String) {
@@ -55,41 +58,52 @@ internal fun hideStoryComments(preferenceCall: String) {
 
     val display = storyComponentType("StoryCommentsDisplayViewComponent")
     // 459 merges every story component binding into one dispatcher. The display branch
-    // casts the holder, then clears all comment providers via a static helper whose
-    // target class holds a row of view fields.
-    val displayCandidates = storyBindingFingerprint(
-        display,
-        filters = listOf(
-            opcode(Opcode.INSTANCE_OF),
-            opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
-            opcode(Opcode.CHECK_CAST),
-            methodCall(opcode = Opcode.INVOKE_STATIC, parameters = listOf("L"), returnType = "V"),
-            opcode(Opcode.RETURN_VOID, location = MatchAfterImmediately()),
-        ),
+    // casts the holder and clears its comment providers through a static helper, so scan
+    // the dispatcher instructions for that branch instead of a fixed filter sequence.
+    val dispatchers = Fingerprint(
+        definingClass = display,
+        parameters = listOf("Ljava/lang/Object;"),
+        returnType = "V",
     ).matchAll(1..Int.MAX_VALUE)
-    val binding = displayCandidates.firstOrNull { candidate ->
-        val castType = candidate.instructionMatches[2].instruction.getReference<TypeReference>()?.toString()
-            ?: return@firstOrNull false
-        val call = candidate.instructionMatches[3].methodReference
-        if (call.parameterTypes.firstOrNull()?.toString() != castType) return@firstOrNull false
-        // The cleared holder holds several views of one interface type.
-        classDefBy(castType).instanceFields.groupingBy { it.type }.eachCount().values.any { it >= 4 }
+    val binding = dispatchers.firstNotNullOfOrNull { candidate ->
+        val code = candidate.method.implementation!!.instructions.toList()
+        code.indices.firstNotNullOfOrNull { castIndex ->
+            val cast = code[castIndex]
+            if (cast.opcode != Opcode.CHECK_CAST) return@firstNotNullOfOrNull null
+            val castType = cast.getReference<TypeReference>()?.toString() ?: return@firstNotNullOfOrNull null
+            // The cleared holder holds a row of views of one interface type.
+            val holderFields = classDefBy(castType).instanceFields
+            if (holderFields.groupingBy { it.type }.eachCount().values.none { it >= 4 }) return@firstNotNullOfOrNull null
+            val callIndex = (castIndex + 1 until minOf(code.size, castIndex + 16)).firstOrNull { index ->
+                val reference = (code[index] as? ReferenceInstruction)?.reference as? MethodReference
+                code[index].opcode == Opcode.INVOKE_STATIC && reference != null &&
+                    reference.returnType == "V" &&
+                    reference.parameterTypes.firstOrNull()?.toString() == castType
+            } ?: return@firstNotNullOfOrNull null
+            if (code.getOrNull(callIndex + 1)?.opcode != Opcode.RETURN_VOID) return@firstNotNullOfOrNull null
+            val branchIndex = (castIndex - 1 downTo 0).firstOrNull { code[it].opcode == Opcode.IF_EQZ }
+                ?: return@firstNotNullOfOrNull null
+            val hidden = (code[branchIndex] as OneRegisterInstruction).registerA
+            val test = code.getOrNull(branchIndex - 1)
+            if (test?.opcode != Opcode.INSTANCE_OF ||
+                (test as OneRegisterInstruction).registerA != hidden
+            ) {
+                return@firstNotNullOfOrNull null
+            }
+            Triple(candidate.method, branchIndex, hidden)
+        }
     } ?: throw PatchException("Unexpected story comment display binding")
-    val hidden = binding.instructionMatches[1].instruction.registersUsed.singleOrNull()
-        ?: throw PatchException("Expected one story comment display state register")
-    if (binding.instructionMatches[0].instruction.registersUsed.firstOrNull() != hidden) {
-        throw PatchException("Unexpected story comment display visibility branch")
-    }
+    val (method, branchIndex, hidden) = binding
+    if (hidden > 0xf) throw PatchException("Story comment display state register is not 4-bit: v$hidden")
     // The native hidden-state handler clears every comment provider, including recycled views.
-    val branch = binding.instructionMatches[1]
-    binding.method.addInstructions(
-        branch.index,
+    method.addInstructions(
+        branchIndex,
         """
         if-nez v$hidden, :original
         $preferenceCall
         move-result v$hidden
         """.trimIndent(),
-        ExternalLabel("original", binding.method.getInstruction(branch.index)),
+        ExternalLabel("original", method.getInstruction(branchIndex)),
     )
 
     hideStoryCommentPreviews(preferenceCall)
