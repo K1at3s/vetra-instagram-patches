@@ -34,11 +34,15 @@ private object FriendAppsRegistrationsFingerprint : Fingerprint(
     name = "invoke",
     filters = listOf(
         string("Notes Friend App registrations unavailable; using legacy tray"),
-        opcode(Opcode.RETURN_OBJECT),
-        methodCall(opcode = Opcode.INVOKE_STATIC, parameters = listOf("Ljava/lang/Iterable;"), location = MatchAfterImmediately()),
+        fieldAccess(opcode = Opcode.IGET_OBJECT, location = MatchAfterImmediately()),
+        methodCall(
+            opcode = Opcode.INVOKE_INTERFACE,
+            parameters = emptyList(),
+            returnType = "Ljava/lang/Object;",
+            location = MatchAfterImmediately(),
+        ),
         opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
-        methodCall(opcode = Opcode.INVOKE_INTERFACE, parameters = emptyList(), location = MatchAfterImmediately()),
-        opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
+        opcode(Opcode.RETURN_OBJECT, location = MatchAfterImmediately()),
     ),
 )
 
@@ -80,7 +84,8 @@ val hideNotesTrayPatch = patch(
             $PREF_CALL_DESCRIPTOR->hideNotesTray()Z
             move-result t0
             if-eqz t0, :other_apps
-            invoke-interface/range {v$registrations .. v$registrations}, Ljava/util/List;->clear()V
+            check-cast v$registrations, Ljava/util/List;
+            invoke-interface {v$registrations}, Ljava/util/List;->clear()V
             """.trimIndent(),
             ExternalLabel("other_apps", friendApps.method.getInstruction(nextIndex)),
         )
