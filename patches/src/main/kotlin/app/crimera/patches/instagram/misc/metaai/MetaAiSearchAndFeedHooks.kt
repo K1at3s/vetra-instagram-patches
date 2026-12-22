@@ -46,7 +46,7 @@ private const val GROUP = "Landroid/view/ViewGroup;"
 private const val HOLDER_INIT = "<init>(Landroid/view/View;)V"
 private const val CHECK_WITHIN = 6
 private const val VIEW_SET_WITHIN = 16
-private const val INFLATE_WITHIN = 4
+private const val INFLATE_WITHIN = 8
 private const val ITERATOR_NEXT = "Ljava/util/Iterator;->next()Ljava/lang/Object;"
 private const val STRING_LENGTH = "Ljava/lang/String;->length()I"
 private const val STRING_EQUALS = "Ljava/lang/String;->equals(Ljava/lang/Object;)Z"
@@ -242,9 +242,12 @@ internal fun BytecodePatchContext.findFollowUpBarStub(): HookSite {
         val searched = code[find].arguments()
         if (code[find].methodRef()?.toString() != FIND_VIEW || searched.size != 2) return null
         if (result?.opcode != Opcode.MOVE_RESULT_OBJECT || test?.opcode != Opcode.IF_EQZ) return null
-        if ((test as OneRegisterInstruction).registerA != (result as OneRegisterInstruction).registerA) return null
-        val inflate = (find + 3..minOf(code.lastIndex, find + 2 + INFLATE_WITHIN)).firstOrNull { inflates(it) } ?: return null
-        if (code[inflate].arguments() != searched || (find + 3 until inflate).any { at -> searched.any { code[at].writesRegister(it) } }) {
+        val testRegister = (test as OneRegisterInstruction).registerA
+        if (testRegister != (result as OneRegisterInstruction).registerA) return null
+        val inflate = (find + 3..minOf(code.lastIndex, find + 2 + INFLATE_WITHIN)).firstOrNull {
+            inflates(it) && testRegister in code[it].arguments()
+        } ?: return null
+        if ((find + 3 until inflate).any { at -> searched.any { code[at].writesRegister(it) } }) {
             return null
         }
         return inflate
