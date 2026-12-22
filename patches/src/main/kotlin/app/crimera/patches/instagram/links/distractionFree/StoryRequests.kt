@@ -41,7 +41,7 @@ internal fun disableStoryReads() {
             string("feed/get_latest_reel_media/"),
             methodCall(opcode = Opcode.INVOKE_VIRTUAL, parameters = emptyList(), returnType = "L"),
             opcode(Opcode.MOVE_RESULT_OBJECT, location = MatchAfterImmediately()),
-            opcode(Opcode.CONST_4, location = MatchAfterImmediately()),
+            opcode(Opcode.CONST_16, location = MatchAfterImmediately()),
             opcode(Opcode.NEW_INSTANCE, location = MatchAfterImmediately()),
         ),
     ).match()
