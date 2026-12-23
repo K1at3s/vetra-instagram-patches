@@ -236,6 +236,15 @@ internal fun BytecodePatchContext.findFollowUpBarStub(): HookSite {
             (call.returnType == VIEW || call.returnType == VIEW_STUB) &&
             call.parameterTypes.map(CharSequence::toString) == listOf(VIEW, "I")
     }
+    // 459 inflates the stub directly: findViewById -> if-eqz -> check-cast ViewStub -> inflate.
+    fun inflatesDirectly(index: Int, stubRegister: Int): Boolean {
+        val cast = code[index]
+        if (cast.opcode != Opcode.CHECK_CAST || (cast as OneRegisterInstruction).registerA != stubRegister) return false
+        if ((cast as ReferenceInstruction).reference.toString() != VIEW_STUB) return false
+        val call = code.getOrNull(index + 1) ?: return false
+        return call.opcode == Opcode.INVOKE_VIRTUAL && call.arguments().singleOrNull() == stubRegister &&
+            call.methodRef()?.toString() == INFLATE
+    }
     fun inflateAt(find: Int): Int? {
         val result = code.getOrNull(find + 1)
         val test = code.getOrNull(find + 2)
@@ -245,7 +254,7 @@ internal fun BytecodePatchContext.findFollowUpBarStub(): HookSite {
         val testRegister = (test as OneRegisterInstruction).registerA
         if (testRegister != (result as OneRegisterInstruction).registerA) return null
         val inflate = (find + 3..minOf(code.lastIndex, find + 2 + INFLATE_WITHIN)).firstOrNull {
-            inflates(it) && testRegister in code[it].arguments()
+            (inflates(it) && testRegister in code[it].arguments()) || inflatesDirectly(it, testRegister)
         } ?: return null
         if ((find + 3 until inflate).any { at -> searched.any { code[at].writesRegister(it) } }) {
             return null
