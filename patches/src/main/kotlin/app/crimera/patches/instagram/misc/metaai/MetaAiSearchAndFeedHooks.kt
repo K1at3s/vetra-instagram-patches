@@ -307,8 +307,8 @@ internal fun BytecodePatchContext.findHomeButtonNames(): HookSite? {
         val test = code[index]
         if (test.opcode != Opcode.IF_EQZ) return@filter false
         val register = (test as OneRegisterInstruction).registerA
-        val length = code.getOrNull(index + 1)
-        if (length?.methodRef() != STRING_LENGTH || length.arguments() != listOf(register)) return@filter false
+        val length = code.getOrNull(index + 1) ?: return@filter false
+        if (length.methodRef()?.toString() != STRING_LENGTH || length.arguments() != listOf(register)) return@filter false
         val move = code[index - 1]
         if (move.opcode != Opcode.MOVE_RESULT_OBJECT || (move as OneRegisterInstruction).registerA != register) return@filter false
         val source = code[index - 2].methodRef() ?: return@filter false
