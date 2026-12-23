@@ -130,10 +130,11 @@ internal fun disableStoryReads() {
 }
 
 private fun storyBuilderSite(builder: MethodReference, first: String, second: String, owner: String? = null): Pair<Match, Int> {
-    val match = Fingerprint(
-        definingClass = owner,
-        filters = listOf(string(first), string(second), methodCall(reference = builder)),
-    ).match()
+    fun site(filters: List<app.morphe.patcher.InstructionFilter>) =
+        Fingerprint(definingClass = owner, filters = filters).match()
+    // 459 splits some of these strings out of the method that calls the builder.
+    val match = runCatching { site(listOf(string(first), string(second), methodCall(reference = builder))) }
+        .getOrElse { site(listOf(string(first), methodCall(reference = builder))) }
     return match to match.instructionMatches.last().index
 }
 
