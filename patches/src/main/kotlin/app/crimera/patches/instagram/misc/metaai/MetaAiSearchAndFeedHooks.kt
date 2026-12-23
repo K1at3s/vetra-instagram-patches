@@ -303,16 +303,19 @@ internal fun BytecodePatchContext.findHomeButtonNames(): HookSite? {
     val where = "${classDef.type}->${method.name}"
     val code = method.code()
     val casts = code.indices.filter { index ->
-        if (code[index].opcode != Opcode.CHECK_CAST || index < 2) return@filter false
-        val register = (code[index] as OneRegisterInstruction).registerA
-        val test = code.getOrNull(index + 1)
-        code[index - 2].methodRef()?.toString() == ITERATOR_NEXT &&
-            code[index - 1].opcode == Opcode.MOVE_RESULT_OBJECT &&
-            (code[index - 1] as OneRegisterInstruction).registerA == register &&
-            (code[index] as ReferenceInstruction).reference.toString() == STRING &&
-            test?.opcode == Opcode.IF_EQZ && (test as OneRegisterInstruction).registerA == register &&
-            code.getOrNull(index + 2)?.methodRef()?.toString() == STRING_LENGTH &&
-            code[index + 2].arguments() == listOf(register)
+        if (index < 3) return@filter false
+        val test = code[index]
+        if (test.opcode != Opcode.IF_EQZ) return@filter false
+        val register = (test as OneRegisterInstruction).registerA
+        val length = code.getOrNull(index + 1)
+        if (length?.methodRef() != STRING_LENGTH || length.arguments() != listOf(register)) return@filter false
+        val move = code[index - 1]
+        if (move.opcode != Opcode.MOVE_RESULT_OBJECT || (move as OneRegisterInstruction).registerA != register) return@filter false
+        val source = code[index - 2].methodRef() ?: return@filter false
+        // 458 casts Iterator.next() to String; 459 hands the iterator to a String-returning helper.
+        (source.toString() == ITERATOR_NEXT && code[index - 3].opcode == Opcode.CHECK_CAST &&
+            (code[index - 3] as ReferenceInstruction).reference.toString() == STRING) ||
+            (source.returnType == STRING && source.parameterTypes.map(CharSequence::toString) == listOf("Ljava/util/Iterator;"))
     }
     val cast = casts.singleOrNull() ?: refuseMetaAi("$where takes ${casts.size} button names from a list, not one")
     val register = (code[cast] as OneRegisterInstruction).registerA
