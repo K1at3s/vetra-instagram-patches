@@ -68,29 +68,19 @@ val hideShareButtonPatch = patch(
         val storyComponent = storyComponentType("StoryReshareButtonViewComponent")
         // The component has separate button and label visibility gates, shared by
         // both layouts. Leave its independent layout-selection boolean untouched.
-        val storyStates = listOf(
-            listOf(
-                opcode(Opcode.IF_NEZ, location = MatchAfterImmediately()),
+        storyBindingFingerprint(
+            storyComponent,
+            filters = listOf(
+                opcode(Opcode.CHECK_CAST),
+                fieldAccess(type = "Z", opcode = Opcode.IGET_BOOLEAN),
+                opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
                 fieldAccess(definingClass = storyComponent, opcode = Opcode.IGET_OBJECT, location = MatchAfterImmediately()),
+                methodCall(name = "setVisibility", parameters = listOf("I"), returnType = "V", location = MatchAfterImmediately()),
             ),
-            listOf(
-                fieldAccess(definingClass = storyComponent, opcode = Opcode.IGET_OBJECT, location = MatchAfterImmediately()),
-                methodCall(name = "getValue", parameters = emptyList(), returnType = "Ljava/lang/Object;", location = MatchAfterImmediately()),
-            ),
-        ).map { tail ->
-            storyBindingFingerprint(
-                storyComponent,
-                filters = listOf(
-                    opcode(Opcode.CHECK_CAST),
-                    fieldAccess(type = "Z", opcode = Opcode.IGET_BOOLEAN),
-                    opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
-                ) + tail,
-            )
-        }
-        storyStates.sortedByDescending { it.instructionMatches[1].index }.forEach { fingerprint ->
+        ).matchAll(2..2).sortedByDescending { it.instructionMatches[1].index }.forEach { fingerprint ->
             val read = fingerprint.instructionMatches[1]
             val registers = read.instruction.registersUsed
-            if (registers.size != 2 || fingerprint.instructionMatches[2].instruction.registersUsed != listOf(registers[0])) {
+            if (registers.isEmpty() || fingerprint.instructionMatches[2].instruction.registersUsed != listOf(registers[0])) {
                 throw PatchException("Unexpected story share visibility branch")
             }
             val visible = registers[0]

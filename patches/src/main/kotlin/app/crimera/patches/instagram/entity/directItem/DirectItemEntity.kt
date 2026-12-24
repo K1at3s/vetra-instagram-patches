@@ -59,7 +59,11 @@ val directItemEntity =
         dependsOn(decoderEntity)
         execute {
             val parserClass = DirectItemJsonParserFingerprint.originalClassDef.type
-            val baseParserClass = DirectItemJsonParserFingerprint.instructionMatches[3].methodReference.definingClass
+            // 458 delegated scalars to a base parser; 459 parses inline in the same method.
+            val baseParserClass = DirectItemJsonParserFingerprint.instructionMatches
+                .firstOrNull { runCatching { it.methodReference }.getOrNull()?.parameterTypes?.map(Any::toString) == listOf("L", "L", "Ljava/lang/String;") }
+                ?.methodReference?.definingClass
+                ?: parserClass
 
             val itemId = jsonKeyField("item_id", baseParserClass)
             GetItemIdExtension.changeFirstString(itemId.name)
