@@ -1311,6 +1311,13 @@ public class ScreenBuilder {
     }
 
     public void buildInstantsSection() {
+        if (SettingsStatus.hideCommentEmojiRow) {
+            addPreference(helper.switchPreference(
+                    str("piko_hide_comment_emoji_row"),
+                    str("piko_hide_comment_emoji_row_desc"),
+                    Settings.HIDE_COMMENT_EMOJI_ROW
+            ));
+        }
         if (SettingsStatus.hideInstants) {
             addPreference(
                     helper.switchPreference(
