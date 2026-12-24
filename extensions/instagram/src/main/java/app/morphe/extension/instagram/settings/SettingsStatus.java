@@ -272,6 +272,8 @@ public class SettingsStatus {
     public static void findReelOrigin() { findReelOrigin = true; }
     public static boolean hideInstants = false;
     public static void hideInstants() { hideInstants = true; }
+    public static boolean hideCommentEmojiRow = false;
+    public static void hideCommentEmojiRow() { hideCommentEmojiRow = true; }
     public static boolean hideReelsCommentBar = false;
     public static void hideReelsCommentBar() {
         hideReelsCommentBar = true;
@@ -447,6 +449,7 @@ public class SettingsStatus {
         FLAGS.put(str("piko_loop_story"),SettingsStatus.loopStory);
         FLAGS.put(str("piko_hide_story_follow_button"),SettingsStatus.hideStoryFollowButton);
         FLAGS.put(str("piko_hide_instants"), SettingsStatus.hideInstants);
+        FLAGS.put(str("piko_hide_comment_emoji_row"), SettingsStatus.hideCommentEmojiRow);
         FLAGS.put(str("piko_fix_story_position"),SettingsStatus.fixStoryPosition);
         FLAGS.put(str("piko_rounded_story_corners"),SettingsStatus.roundedStoryCorners);
         FLAGS.put(str("piko_rounded_post_corners"),SettingsStatus.roundedPostCorners);
