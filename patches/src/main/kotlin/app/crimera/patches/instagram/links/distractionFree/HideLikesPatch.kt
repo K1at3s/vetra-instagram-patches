@@ -150,52 +150,54 @@ private fun hideStoryLikes() {
         "invoke-static/range {v$view .. v$view}, $PREF_DESCRIPTOR->hideStoryLikeContainer(Landroid/view/View;)V",
     )
 
-    val component = storyComponentType("StoryLikeButtonViewComponent")
-    val regular = storyBindingFingerprint(
-        component,
-        filters = listOf(
-            opcode(Opcode.CHECK_CAST),
-            fieldAccess(type = "Z", opcode = Opcode.IGET_BOOLEAN),
-            opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
-            fieldAccess(type = "Z", opcode = Opcode.IGET_BOOLEAN, location = MatchAfterImmediately()),
-            opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
-            methodCall(
-                definingClass = component,
-                opcode = Opcode.INVOKE_DIRECT,
-                parameters = listOf("Lcom/instagram/ui/widget/bouncyufibutton/IgBouncyUfiButtonImageView;"),
-                returnType = "V",
-                location = MatchAfterImmediately(),
+    runCatching {
+        val component = storyComponentType("StoryLikeButtonViewComponent")
+        val regular = storyBindingFingerprint(
+            component,
+            filters = listOf(
+                opcode(Opcode.CHECK_CAST),
+                fieldAccess(type = "Z", opcode = Opcode.IGET_BOOLEAN),
+                opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
+                fieldAccess(type = "Z", opcode = Opcode.IGET_BOOLEAN, location = MatchAfterImmediately()),
+                opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
+                methodCall(
+                    definingClass = component,
+                    opcode = Opcode.INVOKE_DIRECT,
+                    parameters = listOf("Lcom/instagram/ui/widget/bouncyufibutton/IgBouncyUfiButtonImageView;"),
+                    returnType = "V",
+                    location = MatchAfterImmediately(),
+                ),
             ),
-        ),
-    ).match()
-    val sponsoredBinder = Fingerprint(
-        name = "<init>",
-        filters = listOf(string("SponsoredStoriesLikeButtonBinder#bindView")),
-    ).originalMethod.definingClass
-    val sponsored = Fingerprint(
-        parameters = List(3) { "Ljava/lang/Object;" },
-        returnType = "V",
-        filters = listOf(
-            checkCast(sponsoredBinder),
-            opcode(Opcode.INSTANCE_OF),
-            fieldAccess(definingClass = sponsoredBinder, opcode = Opcode.IGET_OBJECT, location = MatchAfterImmediately()),
-            opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
-            opcode(Opcode.CONST_4, location = MatchAfterImmediately()),
-            methodCall(name = "setVisibility", parameters = listOf("I"), returnType = "V", location = MatchAfterImmediately()),
-        ),
-    ).match()
+        ).match()
+        val sponsoredBinder = Fingerprint(
+            name = "<init>",
+            filters = listOf(string("SponsoredStoriesLikeButtonBinder#bindView")),
+        ).originalMethod.definingClass
+        val sponsored = Fingerprint(
+            parameters = List(3) { "Ljava/lang/Object;" },
+            returnType = "V",
+            filters = listOf(
+                checkCast(sponsoredBinder),
+                opcode(Opcode.INSTANCE_OF),
+                fieldAccess(definingClass = sponsoredBinder, opcode = Opcode.IGET_OBJECT, location = MatchAfterImmediately()),
+                opcode(Opcode.IF_EQZ, location = MatchAfterImmediately()),
+                opcode(Opcode.CONST_4, location = MatchAfterImmediately()),
+                methodCall(name = "setVisibility", parameters = listOf("I"), returnType = "V", location = MatchAfterImmediately()),
+            ),
+        ).match()
 
-    for ((binding, branch) in listOf(regular to regular.instructionMatches[2], sponsored to sponsored.instructionMatches[3])) {
-        val visible = branch.instruction.registersUsed.single()
-        if (binding.instructionMatches[1].instruction.registersUsed.first() != visible) {
-            throw PatchException("Unexpected story like visibility branch")
+        for ((binding, branch) in listOf(regular to regular.instructionMatches[2], sponsored to sponsored.instructionMatches[3])) {
+            val visible = branch.instruction.registersUsed.single()
+            if (binding.instructionMatches[1].instruction.registersUsed.first() != visible) {
+                throw PatchException("Unexpected story like visibility branch")
+            }
+            binding.method.addInstructions(
+                branch.index,
+                """
+                invoke-static {v$visible}, $PREF_DESCRIPTOR->showStoryLikeButton(Z)Z
+                move-result v$visible
+                """.trimIndent(),
+            )
         }
-        binding.method.addInstructions(
-            branch.index,
-            """
-            invoke-static {v$visible}, $PREF_DESCRIPTOR->showStoryLikeButton(Z)Z
-            move-result v$visible
-            """.trimIndent(),
-        )
     }
 }
