@@ -1311,6 +1311,15 @@ public class ScreenBuilder {
     }
 
     public void buildInstantsSection() {
+        if (SettingsStatus.hideInstants) {
+            addPreference(
+                    helper.switchPreference(
+                            str("piko_hide_instants"),
+                            str("piko_hide_instants_desc"),
+                            Settings.HIDE_INSTANTS
+                    )
+            );
+        }
         if (SettingsStatus.instantsDownload) {
             addPreference(
                     helper.switchPreference(
@@ -1740,7 +1749,7 @@ public class ScreenBuilder {
                 || SettingsStatus.reelSeekBar
                 || SettingsStatus.findReelOrigin;
         boolean story = SettingsStatus.storySection();
-        boolean instants = SettingsStatus.instantsDownload;
+        boolean instants = SettingsStatus.instantsDownload || SettingsStatus.hideInstants;
         boolean links = SettingsStatus.linksSection();
         boolean download = SettingsStatus.downloadSection();
         boolean appearance = SettingsStatus.appearanceSection(context);
