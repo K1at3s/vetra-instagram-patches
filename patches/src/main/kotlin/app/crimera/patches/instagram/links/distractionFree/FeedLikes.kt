@@ -47,8 +47,8 @@ internal fun hideFeedLikes() {
     )
 
     hideLithoLikeButton()
-    hideComposeLikeButton()
-    hideFeedLikeSummary()
+    runCatching { hideComposeLikeButton() }
+    runCatching { hideFeedLikeSummary() }
 
     // Carousel slides can also have their own like button over the media.
     Fingerprint(
