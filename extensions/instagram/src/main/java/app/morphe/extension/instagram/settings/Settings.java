@@ -80,6 +80,7 @@ public class Settings {
     public static final BooleanSetting HIDDEN_CHATS_MUTE = new BooleanSetting("hidden_chats_mute", true, NOT_REQUIRED);
     public static final BooleanSetting HIDE_REELS_FOLLOW_BUTTON = new BooleanSetting("hide_reels_follow_button", false, NOT_REQUIRED);
     public static final BooleanSetting HIDE_REELS_COMMENT_BAR = new BooleanSetting("hide_reels_comment_bar", false, NOT_REQUIRED);
+    public static final BooleanSetting HIDE_INSTANTS = new BooleanSetting("hide_instants", false, NOT_REQUIRED);
     public static final BooleanSetting REEL_SEEK_BAR = new BooleanSetting("reel_seek_bar", false, NOT_REQUIRED);
     public static final BooleanSetting REELS_EDGE_GESTURES = new BooleanSetting("reels_edge_gestures", false, NOT_REQUIRED);
     public static final BooleanSetting REELS_CLEAN_VIEW = new BooleanSetting("reels_clean_view", false, NOT_REQUIRED);
