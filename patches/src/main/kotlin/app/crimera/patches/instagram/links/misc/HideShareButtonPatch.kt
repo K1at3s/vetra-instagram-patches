@@ -78,32 +78,54 @@ val hideShareButtonPatch = patch(
             val matches = runCatching {
                 // 458: logic lives in the component class.
                 storyBindingFingerprint(storyComponent, filters = filters).matchAll(1..2)
-            }.getOrElse {
-                // 459: central dispatcher handles components.
-                Fingerprint(
-                    parameters = listOf("Ljava/lang/Object;"),
+            }.getOrNull()
+            if (matches != null) {
+                matches.sortedByDescending { it.instructionMatches[0].index }.forEach { fingerprint ->
+                    val read = fingerprint.instructionMatches[0]
+                    val registers = read.instruction.registersUsed
+                    val ifEqz = fingerprint.instructionMatches[1]
+                    if (registers.isEmpty() || ifEqz.instruction.registersUsed != listOf(registers[0])) {
+                        throw PatchException("Unexpected story share visibility branch")
+                    }
+                    val visible = registers[0]
+                    fingerprint.method.addInstructions(
+                        read.index + 1,
+                        """
+                        if-eqz v$visible, :original
+                        $PREF_CALL_DESCRIPTOR->hideStoryShareButton()Z
+                        move-result v$visible
+                        xor-int/lit8 v$visible, v$visible, 0x1
+                        """.trimIndent(),
+                        ExternalLabel("original", fingerprint.method.getInstruction(read.index + 1)),
+                    )
+                }
+            } else {
+                // 459: central dispatcher (LX/0MJG;->A09). Boolean is inverted (true = hidden).
+                val dispatcher = Fingerprint(
+                    definingClass = "LX/0MJG;",
+                    name = "A09",
                     returnType = "V",
+                    parameters = listOf("Ljava/lang/Object;"),
                     filters = filters,
                 ).matchAll(1..2)
-            }
-            matches.sortedByDescending { it.instructionMatches[0].index }.forEach { fingerprint ->
-                val read = fingerprint.instructionMatches[0]
-                val registers = read.instruction.registersUsed
-                val ifEqz = fingerprint.instructionMatches[1]
-                if (registers.isEmpty() || ifEqz.instruction.registersUsed != listOf(registers[0])) {
-                    throw PatchException("Unexpected story share visibility branch")
+                dispatcher.sortedByDescending { it.instructionMatches[0].index }.forEach { fingerprint ->
+                    val read = fingerprint.instructionMatches[0]
+                    val registers = read.instruction.registersUsed
+                    val ifEqz = fingerprint.instructionMatches[1]
+                    if (registers.isEmpty() || ifEqz.instruction.registersUsed != listOf(registers[0])) {
+                        throw PatchException("Unexpected story share visibility branch")
+                    }
+                    val hidden = registers[0]
+                    fingerprint.method.addInstructions(
+                        read.index + 1,
+                        """
+                        if-eqz v$hidden, :original
+                        $PREF_CALL_DESCRIPTOR->hideStoryShareButton()Z
+                        move-result v$hidden
+                        """.trimIndent(),
+                        ExternalLabel("original", fingerprint.method.getInstruction(read.index + 1)),
+                    )
                 }
-                val visible = registers[0]
-                fingerprint.method.addInstructions(
-                    read.index + 1,
-                    """
-                    if-eqz v$visible, :original
-                    $PREF_CALL_DESCRIPTOR->hideStoryShareButton()Z
-                    move-result v$visible
-                    xor-int/lit8 v$visible, v$visible, 0x1
-                    """.trimIndent(),
-                    ExternalLabel("original", fingerprint.method.getInstruction(read.index + 1)),
-                )
             }
         }
         enableSettings("hideShareButton")
