@@ -20,6 +20,9 @@ import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.methodCall
+import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -92,22 +95,15 @@ val viewStoriesAnonymouslyPatch =
                 itemSeenTimestampMethod = consumed[20].methodReference
                 markLocalSeenMethod = consumed[22].methodReference
             } else {
-                // 459: structural drift. Anchor on itas-android + same semantic refs.
-                val method = classes.asSequence().flatMap { it.methods.asSequence() }.firstOrNull { m ->
-                    m.returnType == "V" &&
-                        m.parameterTypes.size == 2 &&
-                        m.parameterTypes[0].toString() == REEL_ITEM_CLASS &&
-                        m.implementation?.instructions?.any { ins ->
-                            ins.opcode == Opcode.CONST_STRING_JUMBO &&
-                                (ins as? ReferenceInstruction)?.reference?.toString()?.contains("itas-android") == true
-                        } == true &&
-                        m.implementation?.instructions?.any { ins ->
-                            ins.opcode == Opcode.INVOKE_STATIC &&
-                                (ins as? ReferenceInstruction)?.reference?.let { ref ->
-                                    ref is MethodReference && ref.definingClass == pendingSeenClass
-                                } == true
-                        } == true
-                } ?: throw PatchException("View stories anonymously: 459 consumption method not found")
+                // 459: structural drift. Anchor on itas-android + pendingSeenClass call.
+                val method = Fingerprint(
+                    returnType = "V",
+                    parameters = listOf(REEL_ITEM_CLASS, "L"),
+                    filters = listOf(
+                        string("itas-android"),
+                        methodCall(definingClass = pendingSeenClass, opcode = Opcode.INVOKE_STATIC),
+                    ),
+                ).originalMethod
 
                 val insns = method.implementation?.instructions?.toList().orEmpty()
                 fun refAt(i: Int) = (insns[i] as ReferenceInstruction).reference
@@ -164,7 +160,6 @@ val viewStoriesAnonymouslyPatch =
                     ins.opcode.name.startsWith("INVOKE_") &&
                         (refAt(i) as? MethodReference)?.let { it.parameterTypes.map { p -> p.toString() } == listOf(USER_SESSION_CLASS, "J") && it.returnType == "V" } == true
                 }.let { methodAt(it.index) }
-
             }
 
             val reelTypeClass = ReelTypeFingerprint.originalClassDef.type
