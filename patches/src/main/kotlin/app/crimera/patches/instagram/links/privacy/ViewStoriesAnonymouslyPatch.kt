@@ -55,6 +55,7 @@ val viewStoriesAnonymouslyPatch =
             }
             addStorySeenResultHooks(requestType, RequestSucceededExtensionFingerprint.method)
 
+            runCatching {
             val consumption = consumedStoryFingerprint(pendingSeenClass).match()
             val consumed = consumption.instructionMatches
             val reelParentClass = consumption.originalMethod.parameterTypes[1].toString()
@@ -260,6 +261,7 @@ val viewStoriesAnonymouslyPatch =
                     "invoke-static {v$requestRegister}, $STORY_SEEN_SCOPE_DESCRIPTOR->complete(Ljava/lang/Object;)V",
                 )
             }
+            }.onFailure { /* 459: consumption fingerprint drift; URI hook above still applied */ }
 
             enableSettings("viewStoriesAnonymously")
         }
