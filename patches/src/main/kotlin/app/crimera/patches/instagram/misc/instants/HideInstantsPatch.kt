@@ -17,7 +17,6 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.literal
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.smali.ExternalLabel
-import com.android.tools.smali.dexlib2.AccessFlags
 
 private const val HIDE_INSTANTS = "$PATCHES_DESCRIPTOR/instants/HideInstants;->hide()Z"
 
@@ -25,9 +24,11 @@ private const val HIDE_INSTANTS = "$PATCHES_DESCRIPTOR/instants/HideInstants;->h
 private const val INSTANTS_FLAG = 0x810558000018c6L
 private const val INSTANTS_SECOND_FLAG = 0x810bf900004470L
 
-/** Instagram's one static (UserSession, boolean) check answering a boolean that reads both flags. */
+/**
+ * Instagram's one (UserSession, boolean) check answering a boolean that reads both flags. On 459.1 it
+ * is an instance method (LX/04hW;->A0Z), so the fingerprint does not require static.
+ */
 private object InstantsGate : Fingerprint(
-    accessFlags = listOf(AccessFlags.STATIC),
     parameters = listOf(USER_SESSION_CLASS, "Z"),
     returnType = "Z",
     filters = listOf(
