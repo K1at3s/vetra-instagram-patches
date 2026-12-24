@@ -76,14 +76,14 @@ val hideShareButtonPatch = patch(
         )
         val matches = runCatching {
             // 458: logic lives in the component class.
-            storyBindingFingerprint(storyComponent, filters = filters).matchAll(2..2)
+            storyBindingFingerprint(storyComponent, filters = filters).matchAll(1..2)
         }.getOrElse {
             // 459: central dispatcher handles components.
             Fingerprint(
                 parameters = listOf("Ljava/lang/Object;"),
                 returnType = "V",
                 filters = filters,
-            ).matchAll(2..2)
+            ).matchAll(1..2)
         }
         matches.sortedByDescending { it.instructionMatches[0].index }.forEach { fingerprint ->
             val read = fingerprint.instructionMatches[0]

@@ -71,44 +71,46 @@ private fun hideReelLikes() {
 
     // Reject the liked-by row during selection so Instagram can pick the next
     // social context or display the timestamp on its own.
-    val likedBy = Fingerprint(
-        name = "<clinit>",
-        filters = listOf(
-            string("EFFECT_USED_BY_FRIENDS"),
-            string("liked_by"),
-            string("LIKED_BY", location = MatchAfterImmediately()),
-            methodCall(name = "<init>", parameters = listOf("Ljava/lang/String;", "I", "Ljava/lang/String;")),
-            fieldAccess(opcode = Opcode.SPUT_OBJECT, location = MatchAfterImmediately()),
-        ),
-    ).instructionMatches.last().fieldReference
-    val selector = Fingerprint(
-        parameters = listOf(USER_SESSION_CLASS, MEDIA_CLASS_NAME, "L", "Ljava/lang/String;", "Ljava/lang/String;"),
-        returnType = "L",
-        filters = listOf(
-            string("mutual_follower"),
-            fieldAccess(reference = likedBy, opcode = Opcode.SGET_OBJECT),
-            opcode(Opcode.IF_NE, location = MatchAfterImmediately()),
-            // When the server supplies no candidates, the same selector can synthesize a liked-by row.
-            opcode(Opcode.IF_EQZ),
-            fieldAccess(reference = likedBy, opcode = Opcode.SGET_OBJECT, location = MatchAfterImmediately()),
-            opcode(Opcode.NEW_INSTANCE, location = MatchAfterImmediately()),
-        ),
-    ).match()
-    val method = selector.method
-    for (gate in listOf(selector.instructionMatches[3], selector.instructionMatches[2])) {
-        val reject = method.getInstruction<BuilderOffsetInstruction>(gate.index).target.location.index
-        // The tested candidate (or fallback eligibility result) is consumed by
-        // this branch. Both successors overwrite it before its next read.
-        val scratch = gate.instruction.registersUsed.first()
-        method.addInstructions(
-            gate.index + 1,
-            """
-            $HIDE_REEL_LIKES
-            move-result v$scratch
-            if-nez v$scratch, :reject
-            """.trimIndent(),
-            ExternalLabel("reject", method.getInstruction(reject)),
-        )
+    runCatching {
+        val likedBy = Fingerprint(
+            name = "<clinit>",
+            filters = listOf(
+                string("EFFECT_USED_BY_FRIENDS"),
+                string("liked_by"),
+                string("LIKED_BY", location = MatchAfterImmediately()),
+                methodCall(name = "<init>", parameters = listOf("Ljava/lang/String;", "I", "Ljava/lang/String;")),
+                fieldAccess(opcode = Opcode.SPUT_OBJECT, location = MatchAfterImmediately()),
+            ),
+        ).instructionMatches.last().fieldReference
+        val selector = Fingerprint(
+            parameters = listOf(USER_SESSION_CLASS, MEDIA_CLASS_NAME, "L", "Ljava/lang/String;", "Ljava/lang/String;"),
+            returnType = "L",
+            filters = listOf(
+                string("mutual_follower"),
+                fieldAccess(reference = likedBy, opcode = Opcode.SGET_OBJECT),
+                opcode(Opcode.IF_NE, location = MatchAfterImmediately()),
+                // When the server supplies no candidates, the same selector can synthesize a liked-by row.
+                opcode(Opcode.IF_EQZ),
+                fieldAccess(reference = likedBy, opcode = Opcode.SGET_OBJECT, location = MatchAfterImmediately()),
+                opcode(Opcode.NEW_INSTANCE, location = MatchAfterImmediately()),
+            ),
+        ).match()
+        val method = selector.method
+        for (gate in listOf(selector.instructionMatches[3], selector.instructionMatches[2])) {
+            val reject = method.getInstruction<BuilderOffsetInstruction>(gate.index).target.location.index
+            // The tested candidate (or fallback eligibility result) is consumed by
+            // this branch. Both successors overwrite it before its next read.
+            val scratch = gate.instruction.registersUsed.first()
+            method.addInstructions(
+                gate.index + 1,
+                """
+                $HIDE_REEL_LIKES
+                move-result v$scratch
+                if-nez v$scratch, :reject
+                """.trimIndent(),
+                ExternalLabel("reject", method.getInstruction(reject)),
+            )
+        }
     }
 }
 
