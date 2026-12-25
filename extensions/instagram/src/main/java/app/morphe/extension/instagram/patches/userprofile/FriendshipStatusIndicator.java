@@ -218,18 +218,26 @@ public class FriendshipStatusIndicator {
         status.getViewTreeObserver().addOnPreDrawListener(() -> {
             ViewParent root = status.getParent();
             if (root instanceof View) {
-                int[] anchorPos = positionInAncestor(anchor, (View) root);
-                if (anchorPos != null) {
-                    status.setTranslationX(anchorPos[0] - status.getLeft());
-                    status.setTranslationY(anchorPos[1] + anchor.getHeight() + Dim.dp4 - status.getTop());
-                    android.util.Log.i("PikoFBI", "anchor " + anchor.getClass().getSimpleName()
-                            + " vis=" + anchor.getVisibility() + " h=" + anchor.getHeight()
-                            + " at " + anchorPos[0] + "," + anchorPos[1]
-                            + " status " + status.getLeft() + "," + status.getTop());
+                // The badge is hidden on some profiles, so fall back to the profile photo frame.
+                View target = anchor.getVisibility() == View.VISIBLE && anchor.getHeight() > 0
+                        ? anchor
+                        : findProfilePhotoFrame((View) root);
+                if (target != null) {
+                    int[] pos = positionInAncestor(target, (View) root);
+                    if (pos != null) {
+                        status.setTranslationX(pos[0] - status.getLeft());
+                        status.setTranslationY(pos[1] + target.getHeight() + Dim.dp4 - status.getTop());
+                    }
                 }
             }
             return true;
         });
+    }
+
+    private static View findProfilePhotoFrame(View root) {
+        int id = root.getResources().getIdentifier(
+                "row_profile_header_imageview_frame_layout", "id", root.getContext().getPackageName());
+        return id == 0 ? null : root.findViewById(id);
     }
 
     /** Returns {left, top} of the view inside the given ancestor, or null if it is not a descendant. */
