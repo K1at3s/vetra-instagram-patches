@@ -214,21 +214,22 @@ public class FriendshipStatusIndicator {
      * view is moved under its anchor here and the layout pass does not undo it.
      */
     private static void keepBelowAnchor(View status, View anchor) {
-        View.OnLayoutChangeListener follow = (v, l, t, r, b, ol, ot, or, ob) -> {
+        // Runs before every frame, so the position is applied even when no layout pass reports a change.
+        status.getViewTreeObserver().addOnPreDrawListener(() -> {
             ViewParent root = status.getParent();
-            if (!(root instanceof View)) return;
-            // The anchor may sit inside a nested container, so measure it in the status parent's space.
-            int[] anchorPos = positionInAncestor(anchor, (View) root);
-            Logger.printDebug(() -> "friendship anchor " + anchor.getClass().getSimpleName()
-                    + " vis=" + anchor.getVisibility() + " h=" + anchor.getHeight()
-                    + " pos=" + (anchorPos == null ? "null" : anchorPos[0] + "," + anchorPos[1])
-                    + " status.left=" + status.getLeft() + " status.top=" + status.getTop());
-            if (anchorPos == null) return;
-            status.setTranslationX(anchorPos[0] - status.getLeft());
-            status.setTranslationY(anchorPos[1] + anchor.getHeight() + Dim.dp4 - status.getTop());
-        };
-        anchor.addOnLayoutChangeListener(follow);
-        status.addOnLayoutChangeListener(follow);
+            if (root instanceof View) {
+                int[] anchorPos = positionInAncestor(anchor, (View) root);
+                if (anchorPos != null) {
+                    status.setTranslationX(anchorPos[0] - status.getLeft());
+                    status.setTranslationY(anchorPos[1] + anchor.getHeight() + Dim.dp4 - status.getTop());
+                    android.util.Log.i("PikoFBI", "anchor " + anchor.getClass().getSimpleName()
+                            + " vis=" + anchor.getVisibility() + " h=" + anchor.getHeight()
+                            + " at " + anchorPos[0] + "," + anchorPos[1]
+                            + " status " + status.getLeft() + "," + status.getTop());
+                }
+            }
+            return true;
+        });
     }
 
     /** Returns {left, top} of the view inside the given ancestor, or null if it is not a descendant. */
