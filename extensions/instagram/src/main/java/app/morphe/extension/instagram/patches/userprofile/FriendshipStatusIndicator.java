@@ -227,6 +227,14 @@ public class FriendshipStatusIndicator {
                     if (pos != null) {
                         status.setTranslationX(pos[0] - status.getLeft());
                         status.setTranslationY(pos[1] + target.getHeight() + Dim.dp4 - status.getTop());
+                        // Push the rows under the photo down so the indicator does not cover the bio.
+                        View header = findView((View) root, "profile_header_container");
+                        if (header == null) header = (View) root;
+                        int fromY = pos[1] + target.getHeight();
+                        int dy = status.getHeight() + Dim.dp4 + Dim.dp6;
+                        if (header instanceof ViewGroup) {
+                            shiftRowsBelow((ViewGroup) header, status, header, fromY, dy);
+                        }
                     }
                 }
             }
@@ -234,10 +242,39 @@ public class FriendshipStatusIndicator {
         });
     }
 
-    private static View findProfilePhotoFrame(View root) {
-        int id = root.getResources().getIdentifier(
-                "row_profile_header_imageview_frame_layout", "id", root.getContext().getPackageName());
+    /** Moves every view that starts at or below fromY (in the header's space) down by dy. */
+    private static void shiftRowsBelow(ViewGroup group, View status, View header, int fromY, int dy) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child == status) continue;
+            int[] pos = positionInAncestor(child, header);
+            if (pos == null) continue;
+            boolean containsStatus = isAncestorOf(child, status);
+            if (!containsStatus && pos[1] >= fromY) {
+                // Moving the whole subtree keeps its internal layout intact.
+                child.setTranslationY(dy);
+            } else if (child instanceof ViewGroup) {
+                shiftRowsBelow((ViewGroup) child, status, header, fromY, dy);
+            }
+        }
+    }
+
+    private static boolean isAncestorOf(View ancestor, View view) {
+        ViewParent parent = view.getParent();
+        while (parent != null) {
+            if (parent == ancestor) return true;
+            parent = parent.getParent();
+        }
+        return false;
+    }
+
+    private static View findView(View root, String name) {
+        int id = root.getResources().getIdentifier(name, "id", root.getContext().getPackageName());
         return id == 0 ? null : root.findViewById(id);
+    }
+
+    private static View findProfilePhotoFrame(View root) {
+        return findView(root, "row_profile_header_imageview_frame_layout");
     }
 
     /** Returns {left, top} of the view inside the given ancestor, or null if it is not a descendant. */
