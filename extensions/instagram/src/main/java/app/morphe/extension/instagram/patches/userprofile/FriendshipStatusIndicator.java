@@ -228,11 +228,14 @@ public class FriendshipStatusIndicator {
                         status.setTranslationX(pos[0] - status.getLeft());
                         status.setTranslationY(pos[1] + target.getHeight() + Dim.dp4 - status.getTop());
                         // Push the rows under the photo down so the indicator does not cover the bio.
-                        View header = findView((View) root, "profile_header_container");
+                        // The buttons and tabs sit outside the header container, so shift from the screen root.
+                        View header = findAncestorView((View) root, "coordinator_root_layout");
+                        if (header == null) header = findView((View) root, "profile_header_container");
                         if (header == null) header = (View) root;
-                        int fromY = pos[1] + target.getHeight();
                         int dy = status.getHeight() + Dim.dp4 + Dim.dp6;
-                        if (header instanceof ViewGroup) {
+                        int[] headerPos = positionInAncestor(target, header);
+                        if (headerPos != null && header instanceof ViewGroup) {
+                            int fromY = headerPos[1] + target.getHeight();
                             shiftRowsBelow((ViewGroup) header, status, header, fromY, dy);
                         }
                     }
@@ -271,6 +274,18 @@ public class FriendshipStatusIndicator {
     private static View findView(View root, String name) {
         int id = root.getResources().getIdentifier(name, "id", root.getContext().getPackageName());
         return id == 0 ? null : root.findViewById(id);
+    }
+
+    /** Walks up from the view and returns the first ancestor with the given id name, or null. */
+    private static View findAncestorView(View view, String name) {
+        int id = view.getResources().getIdentifier(name, "id", view.getContext().getPackageName());
+        if (id == 0) return null;
+        ViewParent parent = view.getParent();
+        while (parent instanceof View) {
+            if (((View) parent).getId() == id) return (View) parent;
+            parent = parent.getParent();
+        }
+        return null;
     }
 
     private static View findProfilePhotoFrame(View root) {
