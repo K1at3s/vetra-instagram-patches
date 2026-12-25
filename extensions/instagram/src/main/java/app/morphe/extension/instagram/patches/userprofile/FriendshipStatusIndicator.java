@@ -215,11 +215,30 @@ public class FriendshipStatusIndicator {
      */
     private static void keepBelowAnchor(View status, View anchor) {
         View.OnLayoutChangeListener follow = (v, l, t, r, b, ol, ot, or, ob) -> {
-            status.setTranslationX(anchor.getLeft() - status.getLeft());
-            status.setTranslationY(anchor.getBottom() + Dim.dp4 - status.getTop());
+            ViewParent root = status.getParent();
+            if (!(root instanceof View)) return;
+            // The anchor may sit inside a nested container, so measure it in the status parent's space.
+            int[] anchorPos = positionInAncestor(anchor, (View) root);
+            if (anchorPos == null) return;
+            status.setTranslationX(anchorPos[0] - status.getLeft());
+            status.setTranslationY(anchorPos[1] + anchor.getHeight() + Dim.dp4 - status.getTop());
         };
         anchor.addOnLayoutChangeListener(follow);
         status.addOnLayoutChangeListener(follow);
+    }
+
+    /** Returns {left, top} of the view inside the given ancestor, or null if it is not a descendant. */
+    private static int[] positionInAncestor(View view, View ancestor) {
+        int x = 0;
+        int y = 0;
+        View current = view;
+        while (current != null && current != ancestor) {
+            x += current.getLeft() + Math.round(current.getTranslationX());
+            y += current.getTop() + Math.round(current.getTranslationY());
+            ViewParent parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
+        }
+        return current == ancestor ? new int[]{x, y} : null;
     }
 
     public static void addFriendshipIndicator(Object profileInfoObject, Object badgeObject){
