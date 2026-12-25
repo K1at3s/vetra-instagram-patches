@@ -204,7 +204,22 @@ public class FriendshipStatusIndicator {
             );
             layoutParams.setMargins(0, Dim.dp4, 0, Dim.dp6);
             viewGroup.addView(friendshipStatusTextView, targetIndex + 1, layoutParams);
+            keepBelowAnchor(friendshipStatusTextView, internalBadgeTextView);
         }
+    }
+
+    /**
+     * The header is a ConstraintLayout and this view has no constraints, so it would sit at the top
+     * left, over the profile photo. Translation is applied on top of the layout position, so the
+     * view is moved under its anchor here and the layout pass does not undo it.
+     */
+    private static void keepBelowAnchor(View status, View anchor) {
+        View.OnLayoutChangeListener follow = (v, l, t, r, b, ol, ot, or, ob) -> {
+            status.setTranslationX(anchor.getLeft() - status.getLeft());
+            status.setTranslationY(anchor.getBottom() + Dim.dp4 - status.getTop());
+        };
+        anchor.addOnLayoutChangeListener(follow);
+        status.addOnLayoutChangeListener(follow);
     }
 
     public static void addFriendshipIndicator(Object profileInfoObject, Object badgeObject){
