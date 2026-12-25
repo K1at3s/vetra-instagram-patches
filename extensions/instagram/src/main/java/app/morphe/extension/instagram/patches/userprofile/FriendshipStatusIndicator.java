@@ -256,9 +256,25 @@ public class FriendshipStatusIndicator {
             if (!containsStatus && pos[1] >= fromY) {
                 // Moving the whole subtree keeps its internal layout intact.
                 child.setTranslationY(dy);
+                // Parents would otherwise clip the moved rows at their old bottom edge.
+                stopClipping(group, header);
             } else if (child instanceof ViewGroup) {
                 shiftRowsBelow((ViewGroup) child, status, header, fromY, dy);
             }
+        }
+    }
+
+    /** Turns off clipping on the group and its ancestors up to the header, so moved rows stay visible. */
+    private static void stopClipping(ViewGroup group, View header) {
+        View current = group;
+        while (current != null) {
+            if (current instanceof ViewGroup) {
+                ((ViewGroup) current).setClipChildren(false);
+                ((ViewGroup) current).setClipToPadding(false);
+            }
+            if (current == header) break;
+            ViewParent parent = current.getParent();
+            current = parent instanceof View ? (View) parent : null;
         }
     }
 
