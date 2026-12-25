@@ -194,6 +194,8 @@ public class FriendshipStatusIndicator {
                     internalBadgeTextView.getContext(), userFriendshipStatus, text,
                     indicatorColorHex, indicatorIconDrawable);
             friendshipStatusTextView.setTag(STATUS_TAG);
+            // The profile header is a ConstraintLayout: every child needs an id or binding crashes.
+            friendshipStatusTextView.setId(View.generateViewId());
 
             int targetIndex = viewGroup.indexOfChild(internalBadgeTextView);
             ViewGroup.MarginLayoutParams layoutParams = new ViewGroup.MarginLayoutParams(
