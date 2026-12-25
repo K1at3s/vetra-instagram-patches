@@ -219,6 +219,10 @@ public class FriendshipStatusIndicator {
             if (!(root instanceof View)) return;
             // The anchor may sit inside a nested container, so measure it in the status parent's space.
             int[] anchorPos = positionInAncestor(anchor, (View) root);
+            Logger.printDebug(() -> "friendship anchor " + anchor.getClass().getSimpleName()
+                    + " vis=" + anchor.getVisibility() + " h=" + anchor.getHeight()
+                    + " pos=" + (anchorPos == null ? "null" : anchorPos[0] + "," + anchorPos[1])
+                    + " status.left=" + status.getLeft() + " status.top=" + status.getTop());
             if (anchorPos == null) return;
             status.setTranslationX(anchorPos[0] - status.getLeft());
             status.setTranslationY(anchorPos[1] + anchor.getHeight() + Dim.dp4 - status.getTop());
