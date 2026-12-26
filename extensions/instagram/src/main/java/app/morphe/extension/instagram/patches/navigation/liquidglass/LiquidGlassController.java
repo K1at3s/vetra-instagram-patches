@@ -37,6 +37,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private final LiquidGlassDrawable glass;
     private final LiquidGlassLens lens;
     private final int reelsTabId;
+    /** The ViewPager2 holding the tabs (Reels included); 459 gives it its own bottom margin. */
+    private final int tabPagerId;
     /** Siblings whose bottom margin reserves room for the tab bar, and which we now manage. */
     private final java.util.WeakHashMap<View, Boolean> managedContent = new java.util.WeakHashMap<>();
     private final BackdropSampler sampler;
@@ -102,6 +104,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         this.glass = new LiquidGlassDrawable(bar, density, styleSource);
         this.lens = new LiquidGlassLens(bar.getContext(), bar, glass, density, styleSource);
         this.reelsTabId = LiquidGlassNavBar.findId(bar.getContext(), "clips_tab");
+        this.tabPagerId = LiquidGlassNavBar.findId(bar.getContext(), "swipeable_tab_view_pager");
         this.sampler = new BackdropSampler(bar, glass::setBackdropLuminance);
         this.snapshots = new SurfaceSnapshots(bar);
         glass.setSnapshots(snapshots);
@@ -929,7 +932,11 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             if (!(child.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) continue;
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) child.getLayoutParams();
             // Only take over the tab bar margin, leave other margins Instagram may set alone.
-            if (lp.bottomMargin == baseHeight && managedContent.put(child, Boolean.TRUE) == null) {
+            // 459 sets the tab pager's margin to its own value (not the tab bar height), so the
+            // pager is taken over by id; otherwise Reels runs on under the pill.
+            boolean adopt = lp.bottomMargin == baseHeight
+                    || (tabPagerId != 0 && child.getId() == tabPagerId);
+            if (adopt && managedContent.put(child, Boolean.TRUE) == null) {
                 child.addOnLayoutChangeListener(marginKeeper);
             }
             if (!managedContent.containsKey(child)) continue;
@@ -951,10 +958,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private int contentMarginTarget() {
         if (!isBarShown()) return 0;
         if (contentBehindBar()) return -bottomInset;
-        int base = appliedHeight > 0 ? appliedHeight : bar.getHeight();
-        // Reels: the caption (two lines) and seek bar sit on the reel's bottom edge. On the device the
-        // seek bar ends ~130px below the glass pill's top, so the reel stops 142dp (284px) higher.
-        return isReelsSelected() ? base + dp(142) : base;
+        return appliedHeight > 0 ? appliedHeight : bar.getHeight();
     }
 
     /**
