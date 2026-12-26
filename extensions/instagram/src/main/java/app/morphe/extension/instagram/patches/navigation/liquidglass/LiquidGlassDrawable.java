@@ -321,20 +321,20 @@ final class LiquidGlassDrawable extends Drawable {
         // Real iOS 26 dark glass is rich smoked charcoal (~66% at default opacity 55%) all the way
         // to the hairline rim so bright video/text glows cleanly through without turning beige.
         // Light mode stays crisp milky white (~64%) with clearer crystal bezel edges.
-        // Measured on iPhone: dark glass is near opaque (~0.85-0.9, (20,20,20) over black and
-        // (24,21,27) over an orange video); what is behind only shows in the refracted rim.
+        // Measured frame by frame on the iPhone recording: over a reel the dark bar body is
+        // (39,37,42) where the video around it is ~(60,58,60), i.e. only about half tinted, and
+        // the video stays clearly readable through it. Dark base ~0.50 at the default 55%.
         float base = dark
-                ? Math.min(0.92f, 0.30f + 1.00f * style.opacity)
+                ? Math.min(0.80f, 0.22f + 0.50f * style.opacity)
                 : Math.min(0.90f, 0.36f + 0.80f * style.opacity);
-        // On Reels the glass shows the reel sampled above it; keep it clear enough that the
-        // video's colors come through instead of a black slab.
-        if (overMedia) return dark ? base * 0.62f : base;
+        // On Reels the glass shows the reel sampled above it, a little clearer still.
+        if (overMedia) return dark ? base * 0.85f : base;
         if (backdropLuminance < 0f) return base;
-        // Over a white card the dark glass read as a flat mid-grey slab with washed-out white
-        // icons; iPhone keeps it a deep smoky glass there, so darken it well over bright content.
-        float extra = dark ? 0.24f * smoothstep(0.45f, 0.85f, backdropLuminance)
+        // Over a white card iPhone keeps the dark bar a deep smoky glass instead of a mid-grey
+        // slab with washed-out icons, so darken it over bright content.
+        float extra = dark ? 0.32f * smoothstep(0.45f, 0.85f, backdropLuminance)
                 : 0.08f * (1f - smoothstep(0.22f, 0.62f, backdropLuminance));
-        return Math.min(dark ? 0.94f : 0.86f, base + extra);
+        return Math.min(dark ? 0.86f : 0.86f, base + extra);
     }
 
     /** The material's color, with the Tint setting mixed in. */

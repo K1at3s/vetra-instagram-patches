@@ -59,7 +59,7 @@ public class LiquidGlassControllerTest {
         assertEquals(54, style.heightDp);
         assertEquals(22, style.sideMarginDp);
         assertEquals(4, style.selectionWidthDp);
-        assertEquals(4, style.selectionInsetDp);
+        assertEquals(5, style.selectionInsetDp);
         assertEquals(0xFF141619, style.material(true, 255));
         assertEquals(0xFFFFFFFF, style.material(false, 255));
         assertEquals(8f, style.blurDp, 0.001f);
@@ -322,8 +322,8 @@ public class LiquidGlassControllerTest {
 
         assertEquals(bar.getLayoutParams().height, ((FrameLayout.LayoutParams) content.getLayoutParams()).bottomMargin);
         assertEquals(0xFF141619, drawable.materialColor(255));
-        assertTrue("Expected dark Reels glass (0.4-0.92), got " + drawable.currentTint(),
-                drawable.currentTint() >= 0.4f && drawable.currentTint() <= 0.92f);
+        assertTrue("Expected see-through dark Reels glass (0.3-0.7), got " + drawable.currentTint(),
+                drawable.currentTint() >= 0.3f && drawable.currentTint() <= 0.7f);
 
         // Switching back to Home restores full-bleed content behind the pill.
         reelsTab.setSelected(false);
