@@ -327,9 +327,11 @@ final class LiquidGlassDrawable extends Drawable {
                 ? Math.min(0.84f, 0.12f + 0.72f * style.opacity)
                 : Math.min(0.86f, 0.20f + 0.80f * style.opacity);
         if (backdropLuminance < 0f || overMedia) return base;
-        float extra = dark ? 0.06f * smoothstep(0.45f, 0.85f, backdropLuminance)
+        // Over a white card the dark glass read as a flat mid-grey slab with washed-out white
+        // icons; iPhone keeps it a deep smoky glass there, so darken it well over bright content.
+        float extra = dark ? 0.24f * smoothstep(0.45f, 0.85f, backdropLuminance)
                 : 0.08f * (1f - smoothstep(0.22f, 0.62f, backdropLuminance));
-        return Math.min(0.86f, base + extra);
+        return Math.min(dark ? 0.90f : 0.86f, base + extra);
     }
 
     /** The material's color, with the Tint setting mixed in. */
