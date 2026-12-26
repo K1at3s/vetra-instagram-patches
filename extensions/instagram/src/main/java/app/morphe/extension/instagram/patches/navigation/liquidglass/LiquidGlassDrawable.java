@@ -678,8 +678,9 @@ final class LiquidGlassDrawable extends Drawable {
         shader.setFloatUniform("dispersion", Math.max(-2.0f * density, Math.min(2.0f * density, strength * 0.10f)));
         // Dual-layer interior frosted blur (clears smoothly to 0 across the outer bezel).
         shader.setFloatUniform("bodyBlur", Math.max(0f, blurRadiusPx - preBlurPx * 0.5f));
-        // Subtle vibrancy keeps refracted colors natural rather than neon.
-        shader.setFloatUniform("saturation", (dark ? 1.18f : 1.24f) * (southstar21 ? 1.2f : 1f));
+        // Light glass keeps colors vivid. Dark glass is near neutral grey on iPhone (over a warm
+        // reel the bar reads (60,62,61)), so it drains most of the color behind it.
+        shader.setFloatUniform("saturation", (dark ? 0.80f : 1.24f) * (southstar21 ? 1.2f : 1f));
         // Dark mode keeps rich smoked glass all the way to the hairline border (no bright halo);
         // light mode clears the outer rim so curved colors refract cleanly like crystal.
         shader.setFloatUniform("edgeClear", dark ? 0.12f : 0.58f);
@@ -741,13 +742,15 @@ final class LiquidGlassDrawable extends Drawable {
         if (dark) {
             if (rimShader == null || shaderRim != style.rim) {
                 shaderRim = style.rim;
+                // Measured on iPhone screenshots: the dark bar's hairline is ~+70 brighter than
+                // its surroundings at the top and ~+50 at the bottom, faint on the sides.
                 rimShader = new LinearGradient(0, 0, 0, 1,
-                        new int[]{Color.argb(rimAlpha(0x3C), 0xFF, 0xFF, 0xFF),
-                                Color.argb(rimAlpha(0x16), 0xFF, 0xFF, 0xFF),
-                                Color.argb(rimAlpha(0x28), 0xFF, 0xFF, 0xFF)},
+                        new int[]{Color.argb(rimAlpha(0x8C), 0xFF, 0xFF, 0xFF),
+                                Color.argb(rimAlpha(0x26), 0xFF, 0xFF, 0xFF),
+                                Color.argb(rimAlpha(0x6E), 0xFF, 0xFF, 0xFF)},
                         new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
             }
-            rimPaint.setStrokeWidth(Math.max(1f, 0.60f * density));
+            rimPaint.setStrokeWidth(Math.max(1f, 0.70f * density));
             rimPaint.setColor(Color.WHITE);
             shaderMatrix.setScale(1f, pill.height());
             shaderMatrix.postTranslate(0f, pill.top);
