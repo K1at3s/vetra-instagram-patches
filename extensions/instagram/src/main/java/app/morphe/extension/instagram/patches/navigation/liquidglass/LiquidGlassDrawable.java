@@ -326,7 +326,10 @@ final class LiquidGlassDrawable extends Drawable {
         float base = dark
                 ? Math.min(0.92f, 0.30f + 1.00f * style.opacity)
                 : Math.min(0.90f, 0.36f + 0.80f * style.opacity);
-        if (backdropLuminance < 0f || overMedia) return base;
+        // On Reels the glass shows the reel sampled above it; keep it clear enough that the
+        // video's colors come through instead of a black slab.
+        if (overMedia) return dark ? base * 0.62f : base;
+        if (backdropLuminance < 0f) return base;
         // Over a white card the dark glass read as a flat mid-grey slab with washed-out white
         // icons; iPhone keeps it a deep smoky glass there, so darken it well over bright content.
         float extra = dark ? 0.24f * smoothstep(0.45f, 0.85f, backdropLuminance)
@@ -541,8 +544,17 @@ final class LiquidGlassDrawable extends Drawable {
         // Pill origin in the parent's coordinate space.
         float originX = host.getLeft() + host.getTranslationX() + pill.left;
         float originY = host.getTop() + host.getTranslationY() + pill.top;
-        // On Reels the pill sits over the empty strip below the reel, as on iPhone, where the
-        // bar is near-black there (measured (20,20,20)); the reel only shows in its refracted rim.
+        // On Reels the content stops above the bar (so the caption and right rail stay clear of
+        // it), which leaves the strip behind the pill empty and the glass reads as black. Sample
+        // the band just above the pill instead: the playing reel, blurred, so the glass carries
+        // the video's colors. The whole sampled band, blur padding included, goes above the
+        // bar's top; otherwise its lower part is the empty strip and turns into a black band.
+        if (overMedia) {
+            float barTop = host.getTop() + host.getTranslationY();
+            float above = barTop - pill.height() - pad;
+            if (above >= 0f) originY = Math.min(originY, above);
+            else if (originY >= pill.height()) originY -= pill.height();
+        }
 
         RecordingCanvas rc = backdrop.beginRecording(w, h);
         try {
