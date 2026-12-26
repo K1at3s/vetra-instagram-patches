@@ -952,9 +952,9 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         if (!isBarShown()) return 0;
         if (contentBehindBar()) return -bottomInset;
         int base = appliedHeight > 0 ? appliedHeight : bar.getHeight();
-        // Reels: the caption and seek bar sit on the reel's bottom edge. Measured on the device the
-        // glass pill's top was 44px (22dp) above that edge, so the reel stops 22dp higher.
-        return isReelsSelected() ? base + dp(22) : base;
+        // Reels: the caption (two lines) and seek bar sit on the reel's bottom edge. On the device the
+        // seek bar ends ~130px below the glass pill's top, so the reel stops 72dp (144px) higher.
+        return isReelsSelected() ? base + dp(72) : base;
     }
 
     /**
