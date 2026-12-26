@@ -805,12 +805,12 @@ final class LiquidGlassDrawable extends Drawable {
         if (dark) {
             if (rimShader == null || shaderRim != style.rim) {
                 shaderRim = style.rim;
-                // Measured on iPhone screenshots: the dark bar's hairline is ~+70 brighter than
-                // its surroundings at the top and ~+50 at the bottom, faint on the sides.
+                // Measured on iPhone recordings: the dark bar's hairline is ~+65 brighter than
+                // its surroundings at the top and ~+40 at the bottom, faint on the sides.
                 rimShader = new LinearGradient(0, 0, 0, 1,
-                        new int[]{Color.argb(rimAlpha(0x8C), 0xFF, 0xFF, 0xFF),
-                                Color.argb(rimAlpha(0x26), 0xFF, 0xFF, 0xFF),
-                                Color.argb(rimAlpha(0x6E), 0xFF, 0xFF, 0xFF)},
+                        new int[]{Color.argb(rimAlpha(0x52), 0xFF, 0xFF, 0xFF),
+                                Color.argb(rimAlpha(0x18), 0xFF, 0xFF, 0xFF),
+                                Color.argb(rimAlpha(0x3C), 0xFF, 0xFF, 0xFF)},
                         new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
             }
             rimPaint.setStrokeWidth(Math.max(1f, 0.70f * density));

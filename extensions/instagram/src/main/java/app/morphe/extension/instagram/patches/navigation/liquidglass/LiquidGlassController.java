@@ -41,6 +41,9 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private final int tabPagerId;
     private final int tabIconId;
     private final int tabAvatarId;
+    private final int tabDotId;
+    /** Instagram's own badge backgrounds, to put back when a badge shows a count. */
+    private final java.util.WeakHashMap<View, Drawable> dotBackgrounds = new java.util.WeakHashMap<>();
     /** Siblings whose bottom margin reserves room for the tab bar, and which we now manage. */
     private final java.util.WeakHashMap<View, Boolean> managedContent = new java.util.WeakHashMap<>();
     private final BackdropSampler sampler;
@@ -109,6 +112,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         this.tabPagerId = LiquidGlassNavBar.findId(bar.getContext(), "swipeable_tab_view_pager");
         this.tabIconId = LiquidGlassNavBar.findId(bar.getContext(), "tab_icon");
         this.tabAvatarId = LiquidGlassNavBar.findId(bar.getContext(), "tab_avatar");
+        this.tabDotId = LiquidGlassNavBar.findId(bar.getContext(), "notification");
         this.sampler = new BackdropSampler(bar, glass::setBackdropLuminance);
         this.snapshots = new SurfaceSnapshots(bar);
         glass.setSnapshots(snapshots);
@@ -551,6 +555,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         enforceGeometry();
         enforceContentMargins();
         sizeIcons();
+        flattenDots();
         enforceEdgeBlurs(live);
         enforceFloating();
     }
@@ -934,6 +939,43 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             View tab = tabs.getChildAt(i);
             if (tabIconId != 0) scale(tab.findViewById(tabIconId), 0.92f);
             if (tabAvatarId != 0) scale(tab.findViewById(tabAvatarId), 0.86f);
+        }
+    }
+
+    /** iPhone's unread dot is flat red; Android's has a dark ring round it. Counts are left alone. */
+    private void flattenDots() {
+        if (tabDotId == 0) return;
+        for (int i = 0; i < bar.getChildCount(); i++) {
+            View view = bar.getChildAt(i).findViewById(tabDotId);
+            if (!(view instanceof android.widget.TextView)) continue;
+            boolean dot = ((android.widget.TextView) view).length() == 0;
+            boolean flat = view.getBackground() instanceof FlatDot;
+            if (dot && !flat) {
+                dotBackgrounds.put(view, view.getBackground());
+                view.setBackground(new FlatDot(Math.round(2f * density)));
+            } else if (!dot && flat) {
+                view.setBackground(dotBackgrounds.get(view));
+            }
+        }
+    }
+
+    private static final class FlatDot extends android.graphics.drawable.InsetDrawable {
+        FlatDot(int inset) {
+            super(red(), inset);
+        }
+
+        private static Drawable red() {
+            android.graphics.drawable.GradientDrawable oval = new android.graphics.drawable.GradientDrawable();
+            oval.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            oval.setColor(0xFFFF3040);
+            return oval;
+        }
+
+        // InsetDrawable would add its insets as padding, moving what's in the view.
+        @Override
+        public boolean getPadding(android.graphics.Rect padding) {
+            padding.setEmpty();
+            return false;
         }
     }
 
