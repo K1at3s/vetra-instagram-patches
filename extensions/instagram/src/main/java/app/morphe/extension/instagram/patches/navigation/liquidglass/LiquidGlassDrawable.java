@@ -542,7 +542,15 @@ final class LiquidGlassDrawable extends Drawable {
         // On Reels the content stops above the bar (so the caption and right rail stay clear of
         // it), which leaves the strip behind the pill empty and the glass reads as black. Sample
         // the band just above the pill instead: the playing reel, blurred, like iOS over video.
-        if (overMedia && originY >= pill.height()) originY -= pill.height();
+        // The reel ends at the bar's top (above the pill's own top padding), so the whole sampled
+        // band, blur padding included, goes above that edge; otherwise its lower part is the
+        // empty strip and the pill's bottom turns into a hard black band.
+        if (overMedia) {
+            float barTop = host.getTop() + host.getTranslationY();
+            float above = barTop - pill.height() - pad;
+            if (above >= 0f) originY = Math.min(originY, above);
+            else if (originY >= pill.height()) originY -= pill.height();
+        }
 
         RecordingCanvas rc = backdrop.beginRecording(w, h);
         try {
