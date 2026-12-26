@@ -393,4 +393,19 @@ public class LiquidGlassControllerTest {
         bar.removeCallbacks(null);
         controller.destroy();
     }
+    @Test
+    public void reelOverlaysAreTheViewsBesideTheVideo() {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        FrameLayout pager = new FrameLayout(context), page = new FrameLayout(context);
+        View media = new View(context), overlay = new View(context);
+        media.setId(2001);
+        page.addView(media);
+        page.addView(overlay);
+        pager.addView(page);
+
+        java.util.List<View> out = new java.util.ArrayList<>();
+        LiquidGlassController.collectOverlays(pager, 2001, out, 0);
+
+        assertEquals(java.util.Collections.singletonList(overlay), out);
+    }
 }
