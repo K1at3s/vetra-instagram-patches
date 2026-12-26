@@ -28,6 +28,8 @@ import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.view.TextureView;
 
 /**
  * Background drawable for the tab bar that renders a floating Liquid Glass pill.
@@ -503,11 +505,10 @@ final class LiquidGlassDrawable extends Drawable {
     private RenderNode mediaStrip;
 
     /**
-     * On Reels the content stops above the bar, leaving a flat black strip behind it. iPhone
-     * shows the video carrying on there, blurred and dimmed: draw the bottom of the reel
-     * mirrored into the strip.
+     * Instagram ends the reel above the bar; iPhone plays it on behind the glass, sharp. Carries
+     * the picture on by mirroring its bottom edge into the bar's area. Only the video and photo
+     * are mirrored, so the caption and buttons never show up upside down.
      */
-    @android.annotation.TargetApi(Build.VERSION_CODES.S)
     private void drawMediaStrip(Canvas canvas) {
         if (!(host.getParent() instanceof ViewGroup)) return;
         ViewGroup parent = (ViewGroup) host.getParent();
@@ -515,31 +516,16 @@ final class LiquidGlassDrawable extends Drawable {
         Rect b = getBounds();
         if (hostIndex <= 0 || b.width() <= 0 || b.height() <= 0) return;
         int w = b.width(), h = b.height();
-        if (mediaStrip == null) {
-            mediaStrip = new RenderNode("LiquidGlassMediaStrip");
-            float r = 20f * density;
-            mediaStrip.setRenderEffect(RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP));
-        }
+        if (mediaStrip == null) mediaStrip = new RenderNode("LiquidGlassMediaStrip");
         mediaStrip.setPosition(0, 0, w, h);
         float left = host.getLeft() + host.getTranslationX() + b.left;
-        float barTop = host.getTop() + host.getTranslationY();
-        // Leave out the reel's last few dp, where its seek bar is.
-        float edge = barTop - 12f * density;
+        float edge = host.getTop() + host.getTranslationY();
         RecordingCanvas rc = mediaStrip.beginRecording(w, h);
         try {
             rc.drawColor(Color.BLACK);
             rc.scale(1f, -1f);
             rc.translate(-left, -edge);
-            for (int i = 0; i < hostIndex; i++) {
-                View child = parent.getChildAt(i);
-                if (child.getVisibility() != View.VISIBLE || child.getAlpha() == 0f) continue;
-                if (child instanceof EdgeBlurView) continue;
-                if (!intersects(child, left, edge - h, w, h)) continue;
-                int save = rc.save();
-                rc.translate(child.getLeft() + child.getTranslationX(), child.getTop() + child.getTranslationY());
-                child.draw(rc);
-                rc.restoreToCount(save);
-            }
+            for (int i = 0; i < hostIndex; i++) drawMedia(rc, parent.getChildAt(i), w);
         } finally {
             mediaStrip.endRecording();
         }
@@ -547,7 +533,24 @@ final class LiquidGlassDrawable extends Drawable {
         canvas.translate(b.left, b.top);
         canvas.clipRect(0, 0, w, h);
         canvas.drawRenderNode(mediaStrip);
-        canvas.drawColor(dark ? 0x33000000 : 0x40FFFFFF);
+        canvas.restoreToCount(save);
+    }
+
+    /** Draws the videos and page-wide pictures under {@code view}, where they are on screen. */
+    private static void drawMedia(Canvas canvas, View view, int pageWidth) {
+        if (view.getVisibility() != View.VISIBLE || view.getAlpha() == 0f
+                || view instanceof EdgeBlurView) return;
+        int save = canvas.save();
+        canvas.translate(view.getLeft(), view.getTop());
+        canvas.concat(view.getMatrix());
+        if (view instanceof TextureView
+                || view instanceof ImageView && view.getWidth() >= pageWidth * 0.8f) {
+            view.draw(canvas);
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            canvas.translate(-group.getScrollX(), -group.getScrollY());
+            for (int i = 0; i < group.getChildCount(); i++) drawMedia(canvas, group.getChildAt(i), pageWidth);
+        }
         canvas.restoreToCount(save);
     }
 

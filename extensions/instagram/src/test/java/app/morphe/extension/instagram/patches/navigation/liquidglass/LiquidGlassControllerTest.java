@@ -322,8 +322,8 @@ public class LiquidGlassControllerTest {
 
         assertEquals(bar.getLayoutParams().height, ((FrameLayout.LayoutParams) content.getLayoutParams()).bottomMargin);
         assertEquals(0xFF141619, drawable.materialColor(255));
-        assertTrue("Expected see-through dark Reels glass (0.3-0.7), got " + drawable.currentTint(),
-                drawable.currentTint() >= 0.3f && drawable.currentTint() <= 0.7f);
+        // Without the clear Reels glass (off here) the bar has the same tint as over any page.
+        assertEquals(0.82f, drawable.currentTint(), 0.01f);
 
         // Switching back to Home restores full-bleed content behind the pill.
         reelsTab.setSelected(false);
