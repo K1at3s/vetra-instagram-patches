@@ -29,6 +29,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
 
     /** On tablets and landscape the pill stops growing at this width. */
     private static final int MAX_PILL_WIDTH_DP = 520;
+    /** The pill's distance from the screen bottom with gesture navigation. */
+    private static final int GESTURE_CLEARANCE_DP = 20;
 
     private final ViewGroup bar;
     private final NavbarStyle.Source styleSource;
@@ -783,6 +785,9 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         int navClearance = navBarClearance();
         int navExtra = Math.max(0, navClearance - basePadBottom);
         int effectivePadBottom = basePadBottom + navExtra;
+        // Gesture navigation: like iPhone over its home indicator, the pill sits low in the
+        // inset instead of a full gap above it. Three-button navigation keeps the whole gap.
+        if (effectivePadBottom > 0 && effectivePadBottom <= dp(32)) gap = dp(GESTURE_CLEARANCE_DP) - effectivePadBottom;
 
         int tallest = tallestTabHeight();
         int contentBase = tallest > 0 ? tallest + basePadTop

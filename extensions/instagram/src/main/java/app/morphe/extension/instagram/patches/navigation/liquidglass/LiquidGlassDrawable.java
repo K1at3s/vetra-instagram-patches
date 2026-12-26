@@ -746,8 +746,8 @@ final class LiquidGlassDrawable extends Drawable {
         shader.setFloatUniform("saturation", (dark ? 0.80f : 1.24f) * (southstar21 ? 1.2f : 1f));
         // Dark mode keeps rich smoked glass all the way to the hairline border (no bright halo);
         // light mode clears the outer rim so curved colors refract cleanly like crystal.
-        shader.setFloatUniform("edgeClear", dark ? 0.60f : 0.20f);
-        shader.setFloatUniform("edgeWidth", (dark ? 12.0f : 9.0f) * density);
+        shader.setFloatUniform("edgeClear", dark ? 0.35f : 0.20f);
+        shader.setFloatUniform("edgeWidth", (dark ? 10.0f : 9.0f) * density);
         shader.setFloatUniform("sideGlare", 0f);
         int material = materialColor(255);
         tintR = Color.red(material) / 255f;

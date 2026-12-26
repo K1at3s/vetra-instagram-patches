@@ -96,7 +96,7 @@ public final class NavbarStyle {
         selectionShade = 1.0f;
         // Wide sleek iOS 26 active capsule hugging the pill with a 4dp inner margin.
         selectionWidthDp = 4;
-        selectionInsetDp = 5;
+        selectionInsetDp = 4;
         dropScale = 1.30f;
         shrunkScale = 0.83f;
 
