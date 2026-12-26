@@ -88,7 +88,9 @@ public final class NavbarStyle {
         tint = TINT_COLORS[tintIndex];
         heightDp = intPref(Settings.GLASS_PILL_HEIGHT, 48, 84, 54);
         sideMarginDp = intPref(Settings.GLASS_SIDE_MARGIN, 0, 60, 22);
-        bottomGapDp = 34;
+        // Floats just above the system gesture area, like the iPhone bar. The gesture area's own
+        // clearance is added on top of this, so 34 left the bar about 190 px too high.
+        bottomGapDp = 4;
         roundness = intPref(Settings.GLASS_ROUNDNESS, 10, 100, 100) / 100f;
         tabInsetDp = 6;
         selectionShade = 1.0f;
