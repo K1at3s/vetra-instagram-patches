@@ -509,6 +509,7 @@ final class LiquidGlassDrawable extends Drawable {
      * the picture on by mirroring its bottom edge into the bar's area. Only the video and photo
      * are mirrored, so the caption and buttons never show up upside down.
      */
+    @android.annotation.TargetApi(Build.VERSION_CODES.S)
     private void drawMediaStrip(Canvas canvas) {
         if (!(host.getParent() instanceof ViewGroup)) return;
         ViewGroup parent = (ViewGroup) host.getParent();
