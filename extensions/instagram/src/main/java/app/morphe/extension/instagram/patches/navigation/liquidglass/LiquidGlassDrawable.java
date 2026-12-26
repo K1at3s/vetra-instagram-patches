@@ -318,23 +318,16 @@ final class LiquidGlassDrawable extends Drawable {
      * has the same brightness as the icons.
      */
     private float tintTarget() {
-        // Real iOS 26 dark glass is rich smoked charcoal (~66% at default opacity 55%) all the way
-        // to the hairline rim so bright video/text glows cleanly through without turning beige.
-        // Light mode stays crisp milky white (~64%) with clearer crystal bezel edges.
-        // Measured frame by frame on the iPhone recording: over a reel the dark bar body is
-        // (39,37,42) where the video around it is ~(60,58,60), i.e. only about half tinted, and
-        // the video stays clearly readable through it. Dark base ~0.50 at the default 55%.
+        // The dark bar over a page is nearly the same however bright the page: iPhone's stays
+        // at ~50 of 255 over white. A fixed tint also doesn't wait for a sample while a video plays.
+        if (dark && !overMedia) return 0.82f;
         float base = dark
                 ? Math.min(0.80f, 0.22f + 0.50f * style.opacity)
                 : Math.min(0.90f, 0.36f + 0.80f * style.opacity);
-        // On Reels iPhone's bar is a shade darker than the blurred video around it.
-        if (overMedia) return base;
+        if (overMedia || dark) return base;
         if (backdropLuminance < 0f) return base;
-        // Over a white card iPhone keeps the dark bar a deep smoky glass instead of a mid-grey
-        // slab with washed-out icons, so darken it over bright content.
-        float extra = dark ? 0.32f * smoothstep(0.45f, 0.85f, backdropLuminance)
-                : 0.08f * (1f - smoothstep(0.22f, 0.62f, backdropLuminance));
-        return Math.min(dark ? 0.86f : 0.86f, base + extra);
+        float extra = 0.08f * (1f - smoothstep(0.22f, 0.62f, backdropLuminance));
+        return Math.min(0.86f, base + extra);
     }
 
     /** The material's color, with the Tint setting mixed in. */
