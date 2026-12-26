@@ -42,7 +42,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private final int tabIconId;
     private final int tabAvatarId;
     private final int tabDotId;
-    /** Instagram's own badge backgrounds, to put back when a badge shows a count. */
+    /** Instagram's own badge backgrounds, to put back when a badge grows to show a count. */
     private final java.util.WeakHashMap<View, Drawable> dotBackgrounds = new java.util.WeakHashMap<>();
     /** Siblings whose bottom margin reserves room for the tab bar, and which we now manage. */
     private final java.util.WeakHashMap<View, Boolean> managedContent = new java.util.WeakHashMap<>();
@@ -948,7 +948,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         for (int i = 0; i < bar.getChildCount(); i++) {
             View view = bar.getChildAt(i).findViewById(tabDotId);
             if (!(view instanceof android.widget.TextView)) continue;
-            boolean dot = ((android.widget.TextView) view).length() == 0;
+            // Instagram draws the dot as its unread count shrunk to a few dp with the text hidden.
+            boolean dot = view.getWidth() > 0 && view.getWidth() <= dp(14);
             boolean flat = view.getBackground() instanceof FlatDot;
             if (dot && !flat) {
                 dotBackgrounds.put(view, view.getBackground());
