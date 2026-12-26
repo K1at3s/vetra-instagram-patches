@@ -39,6 +39,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private final int reelsTabId;
     /** The ViewPager2 holding the tabs (Reels included); 459 gives it its own bottom margin. */
     private final int tabPagerId;
+    private final int tabIconId;
+    private final int tabAvatarId;
     /** Siblings whose bottom margin reserves room for the tab bar, and which we now manage. */
     private final java.util.WeakHashMap<View, Boolean> managedContent = new java.util.WeakHashMap<>();
     private final BackdropSampler sampler;
@@ -105,6 +107,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         this.lens = new LiquidGlassLens(bar.getContext(), bar, glass, density, styleSource);
         this.reelsTabId = LiquidGlassNavBar.findId(bar.getContext(), "clips_tab");
         this.tabPagerId = LiquidGlassNavBar.findId(bar.getContext(), "swipeable_tab_view_pager");
+        this.tabIconId = LiquidGlassNavBar.findId(bar.getContext(), "tab_icon");
+        this.tabAvatarId = LiquidGlassNavBar.findId(bar.getContext(), "tab_avatar");
         this.sampler = new BackdropSampler(bar, glass::setBackdropLuminance);
         this.snapshots = new SurfaceSnapshots(bar);
         glass.setSnapshots(snapshots);
@@ -546,6 +550,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         updateSystemBarInsets();
         enforceGeometry();
         enforceContentMargins();
+        sizeIcons();
         enforceEdgeBlurs(live);
         enforceFloating();
     }
@@ -921,6 +926,23 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
      * some in code. Drop those margins so content scrolls underneath the glass, or grow them
      * to the taller floating bar where content must stay clear of it.
      */
+    /** iPhone's tab icons are a little smaller than Android's, the profile photo more so. */
+    private void sizeIcons() {
+        if (!(bar instanceof ViewGroup)) return;
+        ViewGroup tabs = (ViewGroup) bar;
+        for (int i = 0; i < tabs.getChildCount(); i++) {
+            View tab = tabs.getChildAt(i);
+            if (tabIconId != 0) scale(tab.findViewById(tabIconId), 0.92f);
+            if (tabAvatarId != 0) scale(tab.findViewById(tabAvatarId), 0.86f);
+        }
+    }
+
+    private static void scale(View view, float s) {
+        if (view == null || view.getScaleX() == s) return;
+        view.setScaleX(s);
+        view.setScaleY(s);
+    }
+
     private void enforceContentMargins() {
         if (baseHeight <= 0) return;
         int target = contentMarginTarget();

@@ -460,6 +460,7 @@ final class LiquidGlassDrawable extends Drawable {
 
         boolean glassDrawn = false;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && canvas.isHardwareAccelerated()) {
+            if (overMedia) drawMediaStrip(canvas);
             glassDrawn = drawBackdrop(canvas, radius);
         }
         if (!glassDrawn || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || style.refraction <= 0f
@@ -503,6 +504,58 @@ final class LiquidGlassDrawable extends Drawable {
         canvas.drawRoundRect(pill, radius, radius, glowPaint);
     }
 
+
+    /** Blurred reflection of the reel's bottom edge, filling the strip behind the pill. */
+    private RenderNode mediaStrip;
+
+    /**
+     * On Reels the content stops above the bar, leaving a flat black strip behind it. iPhone
+     * shows the video carrying on there, blurred and dimmed: draw the bottom of the reel
+     * mirrored into the strip.
+     */
+    @android.annotation.TargetApi(Build.VERSION_CODES.S)
+    private void drawMediaStrip(Canvas canvas) {
+        if (!(host.getParent() instanceof ViewGroup)) return;
+        ViewGroup parent = (ViewGroup) host.getParent();
+        int hostIndex = parent.indexOfChild(host);
+        Rect b = getBounds();
+        if (hostIndex <= 0 || b.width() <= 0 || b.height() <= 0) return;
+        int w = b.width(), h = b.height();
+        if (mediaStrip == null) {
+            mediaStrip = new RenderNode("LiquidGlassMediaStrip");
+            float r = 28f * density;
+            mediaStrip.setRenderEffect(RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP));
+        }
+        mediaStrip.setPosition(0, 0, w, h);
+        float left = host.getLeft() + host.getTranslationX() + b.left;
+        float barTop = host.getTop() + host.getTranslationY();
+        // Leave out the reel's last few dp, where its seek bar is.
+        float edge = barTop - 12f * density;
+        RecordingCanvas rc = mediaStrip.beginRecording(w, h);
+        try {
+            rc.drawColor(Color.BLACK);
+            rc.scale(1f, -1f);
+            rc.translate(-left, -edge);
+            for (int i = 0; i < hostIndex; i++) {
+                View child = parent.getChildAt(i);
+                if (child.getVisibility() != View.VISIBLE || child.getAlpha() == 0f) continue;
+                if (child instanceof EdgeBlurView) continue;
+                if (!intersects(child, left, edge - h, w, h)) continue;
+                int save = rc.save();
+                rc.translate(child.getLeft() + child.getTranslationX(), child.getTop() + child.getTranslationY());
+                child.draw(rc);
+                rc.restoreToCount(save);
+            }
+        } finally {
+            mediaStrip.endRecording();
+        }
+        int save = canvas.save();
+        canvas.translate(b.left, b.top);
+        canvas.clipRect(0, 0, w, h);
+        canvas.drawRenderNode(mediaStrip);
+        canvas.drawColor(dark ? 0x59000000 : 0x40FFFFFF);
+        canvas.restoreToCount(save);
+    }
 
     /**
      * Records every sibling drawn below the tab bar into a RenderNode and draws it back
