@@ -221,21 +221,29 @@ public class FriendshipStatusIndicator {
                 // The badge is hidden on some profiles, so fall back to the profile photo frame.
                 View target = anchor.getVisibility() == View.VISIBLE && anchor.getHeight() > 0
                         ? anchor
-                        : findProfilePhotoFrame((View) root);
+                        : findProfilePhoto((View) root);
                 if (target != null) {
                     int[] pos = positionInAncestor(target, (View) root);
                     if (pos != null) {
-                        status.setTranslationX(pos[0] - status.getLeft());
-                        status.setTranslationY(pos[1] + target.getHeight() + Dim.dp4 - status.getTop());
+                        int gap = Dim.dp6;
+                        // Centered under the photo (story ring included), clear of the ring.
+                        int left = pos[0] + (target.getWidth() - status.getWidth()) / 2;
+                        left = Math.max(Dim.dp8, left);
+                        status.setTranslationX(left - status.getLeft());
+                        status.setTranslationY(pos[1] + target.getHeight() + gap - status.getTop());
                         // Push the rows under the photo down so the indicator does not cover the bio.
                         // The buttons and tabs sit outside the header container, so shift from the screen root.
                         View header = findAncestorView((View) root, "coordinator_root_layout");
                         if (header == null) header = findView((View) root, "profile_header_container");
                         if (header == null) header = (View) root;
-                        int dy = status.getHeight() + Dim.dp4 + Dim.dp6;
                         int[] headerPos = positionInAncestor(target, header);
                         if (headerPos != null && header instanceof ViewGroup) {
                             int fromY = headerPos[1] + target.getHeight();
+                            int statusBottom = fromY + gap + status.getHeight();
+                            int minTop = minTopBelow((ViewGroup) header, status, header, fromY);
+                            // Only as far as needed to clear the indicator, so no empty band is left.
+                            int dy = minTop == Integer.MAX_VALUE ? 0
+                                    : Math.max(0, statusBottom + Dim.dp8 - minTop);
                             shiftRowsBelow((ViewGroup) header, status, header, fromY, dy);
                         }
                     }
@@ -252,8 +260,10 @@ public class FriendshipStatusIndicator {
             if (child == status) continue;
             int[] pos = positionInAncestor(child, header);
             if (pos == null) continue;
+            // Where the row sits without the shift we gave it, so the choice doesn't feed back on itself.
+            int top = pos[1] - Math.round(child.getTranslationY());
             boolean containsStatus = isAncestorOf(child, status);
-            if (!containsStatus && pos[1] >= fromY) {
+            if (!containsStatus && top >= fromY) {
                 // Moving the whole subtree keeps its internal layout intact.
                 child.setTranslationY(dy);
                 // Parents would otherwise clip the moved rows at their old bottom edge.
@@ -262,6 +272,24 @@ public class FriendshipStatusIndicator {
                 shiftRowsBelow((ViewGroup) child, status, header, fromY, dy);
             }
         }
+    }
+
+    /** The highest unshifted top among the rows shiftRowsBelow would move, or MAX_VALUE if none. */
+    private static int minTopBelow(ViewGroup group, View status, View header, int fromY) {
+        int min = Integer.MAX_VALUE;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child == status || child.getVisibility() != View.VISIBLE) continue;
+            int[] pos = positionInAncestor(child, header);
+            if (pos == null) continue;
+            int top = pos[1] - Math.round(child.getTranslationY());
+            if (!isAncestorOf(child, status) && top >= fromY) {
+                if (child.getHeight() > 0) min = Math.min(min, top);
+            } else if (child instanceof ViewGroup) {
+                min = Math.min(min, minTopBelow((ViewGroup) child, status, header, fromY));
+            }
+        }
+        return min;
     }
 
     /** Turns off clipping on the group and its ancestors up to the header, so moved rows stay visible. */
@@ -304,7 +332,12 @@ public class FriendshipStatusIndicator {
         return null;
     }
 
-    private static View findProfilePhotoFrame(View root) {
+    /** The photo with its story ring (the ring is wider than the photo frame), else the frame. */
+    private static View findProfilePhoto(View root) {
+        View container = findView(root, "profile_header_avatar_container_top_left_stub");
+        if (container != null && container.getVisibility() == View.VISIBLE && container.getHeight() > 0) {
+            return container;
+        }
         return findView(root, "row_profile_header_imageview_frame_layout");
     }
 

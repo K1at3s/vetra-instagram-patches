@@ -321,17 +321,17 @@ final class LiquidGlassDrawable extends Drawable {
         // Real iOS 26 dark glass is rich smoked charcoal (~66% at default opacity 55%) all the way
         // to the hairline rim so bright video/text glows cleanly through without turning beige.
         // Light mode stays crisp milky white (~64%) with clearer crystal bezel edges.
-        // Dark glass lets more of the content behind show through (the iPhone bar ghosts the
-        // icons and video behind it), so its base tint is lower than the first port used.
+        // Measured on iPhone: dark glass is near opaque (~0.85-0.9, (20,20,20) over black and
+        // (24,21,27) over an orange video); what is behind only shows in the refracted rim.
         float base = dark
-                ? Math.min(0.84f, 0.12f + 0.72f * style.opacity)
+                ? Math.min(0.92f, 0.30f + 1.00f * style.opacity)
                 : Math.min(0.90f, 0.36f + 0.80f * style.opacity);
         if (backdropLuminance < 0f || overMedia) return base;
         // Over a white card the dark glass read as a flat mid-grey slab with washed-out white
         // icons; iPhone keeps it a deep smoky glass there, so darken it well over bright content.
         float extra = dark ? 0.24f * smoothstep(0.45f, 0.85f, backdropLuminance)
                 : 0.08f * (1f - smoothstep(0.22f, 0.62f, backdropLuminance));
-        return Math.min(dark ? 0.90f : 0.86f, base + extra);
+        return Math.min(dark ? 0.94f : 0.86f, base + extra);
     }
 
     /** The material's color, with the Tint setting mixed in. */
@@ -541,18 +541,8 @@ final class LiquidGlassDrawable extends Drawable {
         // Pill origin in the parent's coordinate space.
         float originX = host.getLeft() + host.getTranslationX() + pill.left;
         float originY = host.getTop() + host.getTranslationY() + pill.top;
-        // On Reels the content stops above the bar (so the caption and right rail stay clear of
-        // it), which leaves the strip behind the pill empty and the glass reads as black. Sample
-        // the band just above the pill instead: the playing reel, blurred, like iOS over video.
-        // The reel ends at the bar's top (above the pill's own top padding), so the whole sampled
-        // band, blur padding included, goes above that edge; otherwise its lower part is the
-        // empty strip and the pill's bottom turns into a hard black band.
-        if (overMedia) {
-            float barTop = host.getTop() + host.getTranslationY();
-            float above = barTop - pill.height() - pad;
-            if (above >= 0f) originY = Math.min(originY, above);
-            else if (originY >= pill.height()) originY -= pill.height();
-        }
+        // On Reels the pill sits over the empty strip below the reel, as on iPhone, where the
+        // bar is near-black there (measured (20,20,20)); the reel only shows in its refracted rim.
 
         RecordingCanvas rc = backdrop.beginRecording(w, h);
         try {
@@ -693,8 +683,8 @@ final class LiquidGlassDrawable extends Drawable {
         shader.setFloatUniform("saturation", (dark ? 0.80f : 1.24f) * (southstar21 ? 1.2f : 1f));
         // Dark mode keeps rich smoked glass all the way to the hairline border (no bright halo);
         // light mode clears the outer rim so curved colors refract cleanly like crystal.
-        shader.setFloatUniform("edgeClear", dark ? 0.35f : 0.20f);
-        shader.setFloatUniform("edgeWidth", (dark ? 5.0f : 9.0f) * density);
+        shader.setFloatUniform("edgeClear", dark ? 0.60f : 0.20f);
+        shader.setFloatUniform("edgeWidth", (dark ? 12.0f : 9.0f) * density);
         shader.setFloatUniform("sideGlare", 0f);
         int material = materialColor(255);
         tintR = Color.red(material) / 255f;
