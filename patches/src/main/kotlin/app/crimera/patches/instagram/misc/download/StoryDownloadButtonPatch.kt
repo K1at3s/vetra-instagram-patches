@@ -130,7 +130,10 @@ private fun hookStoryToolbarBinder() {
             instruction.getReference<FieldReference>()?.type == holder.originalClassDef.type
     }
     if (holderLoad < 0) throw PatchException("Unexpected story toolbar holder in $binder")
-    // Follow the holder back through register copies to the argument it starts in.
+    // The holder is a field on the viewer object: read it first, or the container field gets
+    // read off the viewer itself (a different class), which crashed the app natively on 459.
+    val holderField = code[holderLoad].getReference<FieldReference>()!!
+    // Follow the viewer back through register copies to the argument it starts in.
     var holderSource = code[holderLoad].registersUsed.last()
     var holderIndex = holderLoad
     while (true) {
@@ -146,6 +149,9 @@ private fun hookStoryToolbarBinder() {
         0,
         """
         ${moveObject(container, holderSource)}
+        if-eqz v$container, :piko_story_skip
+        iget-object v$container, v$container, $holderField
+        if-eqz v$container, :piko_story_skip
         iget-object v$container, v$container, $containerField
         ${moveObject(media, binder.parameterRegister(REEL_ITEM_DESCRIPTOR))}
         if-eqz v$media, :piko_story_media
@@ -154,6 +160,7 @@ private fun hookStoryToolbarBinder() {
         ${moveObject(session, binder.parameterRegister(USER_SESSION_DESCRIPTOR))}
         ${moveObject(reel, binder.parameterRegister(reelType))}
         invoke-static {v$container, v$media, v$session, v$reel}, $DOWNLOAD_UTILS_DESCRIPTOR->addStoryDownloadButton($VIEW_DESCRIPTOR$OBJECT_DESCRIPTOR$USER_SESSION_DESCRIPTOR$OBJECT_DESCRIPTOR)V
+        :piko_story_skip
         """.trimIndent(),
     )
 }
