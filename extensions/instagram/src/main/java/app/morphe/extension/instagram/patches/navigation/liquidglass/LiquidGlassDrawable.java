@@ -149,7 +149,7 @@ final class LiquidGlassDrawable extends Drawable {
             // Subtle iOS 26 specular hairline bevel — NO bright glowing halo around the pill.
             "  float rim = smoothstep(0.76, 1.0, t);\n" +
             "  float spec = pow(abs(dot(n, light)), 2.6);\n" +
-            "  col.rgb += half3(rim * spec * mix(0.14, 0.06, dark)) * w;\n" +
+            "  col.rgb += half3(rim * spec * mix(0.30, 0.06, dark)) * w;\n" +
             "  col.rgb += half3(rim * pow(abs(n.x), 3.0) * sideGlare) * w;\n" +
             // The tilt glint: a soft spot sliding along the rim, and a weaker one opposite it.
             "  float2 ga = p - glint.xy;\n" +
@@ -325,7 +325,7 @@ final class LiquidGlassDrawable extends Drawable {
         // icons and video behind it), so its base tint is lower than the first port used.
         float base = dark
                 ? Math.min(0.84f, 0.12f + 0.72f * style.opacity)
-                : Math.min(0.86f, 0.20f + 0.80f * style.opacity);
+                : Math.min(0.90f, 0.36f + 0.80f * style.opacity);
         if (backdropLuminance < 0f || overMedia) return base;
         // Over a white card the dark glass read as a flat mid-grey slab with washed-out white
         // icons; iPhone keeps it a deep smoky glass there, so darken it well over bright content.
@@ -522,7 +522,7 @@ final class LiquidGlassDrawable extends Drawable {
                 : -refraction * 0.42f * pill.height() * (1f + 0.45f * liquid);
         // On Android 13+ with the dual-layer shader, keep the backdrop pre-blur light (<= 1.5dp)
         // so bezel refraction stays razor-sharp, while the shader applies full bodyBlur inside.
-        int preBlurPx = refract ? Math.min(blurRadiusPx, Math.round(1.5f * density)) : blurRadiusPx;
+        int preBlurPx = refract ? Math.min(blurRadiusPx, Math.round(3f * density)) : blurRadiusPx;
         int pad = (int) Math.ceil(Math.max(Math.abs(strength) * 1.15f,
                 Math.max(preBlurPx * 2f, blurRadiusPx * 1.25f))) + 2;
 
@@ -664,7 +664,7 @@ final class LiquidGlassDrawable extends Drawable {
         keyVersion = style.version;
         keyLiquid = liquidKey;
 
-        int preBlurPx = refract ? Math.min(blurRadiusPx, Math.round(1.5f * density)) : blurRadiusPx;
+        int preBlurPx = refract ? Math.min(blurRadiusPx, Math.round(3f * density)) : blurRadiusPx;
         blurEffect = preBlurPx > 0
                 ? RenderEffect.createBlurEffect(preBlurPx, preBlurPx, Shader.TileMode.CLAMP)
                 : null;
@@ -693,7 +693,7 @@ final class LiquidGlassDrawable extends Drawable {
         shader.setFloatUniform("saturation", (dark ? 0.80f : 1.24f) * (southstar21 ? 1.2f : 1f));
         // Dark mode keeps rich smoked glass all the way to the hairline border (no bright halo);
         // light mode clears the outer rim so curved colors refract cleanly like crystal.
-        shader.setFloatUniform("edgeClear", dark ? 0.35f : 0.58f);
+        shader.setFloatUniform("edgeClear", dark ? 0.35f : 0.20f);
         shader.setFloatUniform("edgeWidth", (dark ? 5.0f : 9.0f) * density);
         shader.setFloatUniform("sideGlare", 0f);
         int material = materialColor(255);
