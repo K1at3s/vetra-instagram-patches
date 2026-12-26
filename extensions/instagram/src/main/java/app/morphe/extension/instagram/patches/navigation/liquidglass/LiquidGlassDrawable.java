@@ -386,17 +386,18 @@ final class LiquidGlassDrawable extends Drawable {
     }
 
     /**
-     * Current pill bounds in the host's coordinates: scaled down around the bottom center while
-     * shrunk, then swollen around its own center and leaning sideways while pressed.
+     * Current pill bounds in the host's coordinates: scaled down around its center while
+     * shrunk (as on iOS), then swollen around its own center and leaning sideways while pressed.
      */
     RectF getPill() {
         RectF full = getFullPill();
         pill.set(full);
-        if (minimize > 0f) {
+        if (minimize != 0f) {
             float s = currentScale();
             float w = full.width() * s;
             float h = full.height() * s;
-            pill.set(full.centerX() - w / 2f, full.bottom - h, full.centerX() + w / 2f, full.bottom);
+            pill.set(full.centerX() - w / 2f, full.centerY() - h / 2f,
+                    full.centerX() + w / 2f, full.centerY() + h / 2f);
         }
         if (swell != 1f) {
             float cx = pill.centerX(), cy = pill.centerY();
