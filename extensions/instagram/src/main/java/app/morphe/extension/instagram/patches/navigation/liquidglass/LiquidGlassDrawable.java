@@ -151,7 +151,7 @@ final class LiquidGlassDrawable extends Drawable {
             // Subtle iOS 26 specular hairline bevel — NO bright glowing halo around the pill.
             "  float rim = smoothstep(0.76, 1.0, t);\n" +
             "  float spec = pow(abs(dot(n, light)), 2.6);\n" +
-            "  col.rgb += half3(rim * spec * mix(0.30, 0.06, dark)) * w;\n" +
+            "  col.rgb += half3(rim * spec * mix(0.08, 0.06, dark)) * w;\n" +
             "  col.rgb += half3(rim * pow(abs(n.x), 3.0) * sideGlare) * w;\n" +
             // The tilt glint: a soft spot sliding along the rim, and a weaker one opposite it.
             "  float2 ga = p - glint.xy;\n" +
@@ -325,7 +325,7 @@ final class LiquidGlassDrawable extends Drawable {
         if (dark && !overMedia) return 0.82f;
         float base = dark
                 ? Math.min(0.80f, 0.22f + 0.50f * style.opacity)
-                : Math.min(0.90f, 0.36f + 0.80f * style.opacity);
+                : Math.min(0.90f, 0.32f + 0.80f * style.opacity);
         if (overMedia || dark) return base;
         if (backdropLuminance < 0f) return base;
         float extra = 0.08f * (1f - smoothstep(0.22f, 0.62f, backdropLuminance));
