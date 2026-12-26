@@ -777,10 +777,27 @@ final class LiquidGlassDrawable extends Drawable {
             // Crisp light-mode edge matching iOS 26 Liquid Glass.
             rimPaint.setColor(Color.argb(rimAlpha(0xEC), 0xFF, 0xFF, 0xFF));
         }
-        float half = rimPaint.getStrokeWidth() / 2f;
+        float inset = 0f;
+        if (!dark) {
+            // A white rim vanishes on white pages. iPhone's light bar keeps a faint dark outline
+            // there, with the bright rim just inside it.
+            float ow = Math.max(1f, 0.70f * density);
+            outlinePaint.setStrokeWidth(ow);
+            outlinePaint.setColor(Color.argb(rimAlpha(0x2A), 0, 0, 0));
+            float oh = ow / 2f;
+            rimRect.set(pill.left + oh, pill.top + oh, pill.right - oh, pill.bottom - oh);
+            canvas.drawRoundRect(rimRect, radius - oh, radius - oh, outlinePaint);
+            inset = ow;
+        }
+        float half = rimPaint.getStrokeWidth() / 2f + inset;
         rimRect.set(pill.left + half, pill.top + half, pill.right - half, pill.bottom - half);
         canvas.drawRoundRect(rimRect, radius - half, radius - half, rimPaint);
         if (style.tiltLight) drawRimGlint(canvas, radius, half);
+    }
+
+    private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    {
+        outlinePaint.setStyle(Paint.Style.STROKE);
     }
 
     /**
