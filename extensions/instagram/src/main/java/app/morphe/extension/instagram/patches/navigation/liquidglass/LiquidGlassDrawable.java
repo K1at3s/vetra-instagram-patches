@@ -567,7 +567,9 @@ final class LiquidGlassDrawable extends Drawable {
 
         float refraction = style.refraction;
         // A demo of a video the glass can't see: it shows through as it is, neither blurred nor bent.
-        int blurRadiusPx = style.demoVideoHole ? 0 : Math.round(style.blurDp * density);
+        // iPhone's light bar shows what is behind it nearly sharp: under half the dark blur.
+        int blurRadiusPx = style.demoVideoHole ? 0
+                : Math.round(style.blurDp * density * (dark ? 1f : 0.4f));
         boolean refract = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && refraction > 0f
                 && !style.demoVideoHole;
         // Tight, clean iOS 26 optical bend along the curved edge without fish-eye haloing.
