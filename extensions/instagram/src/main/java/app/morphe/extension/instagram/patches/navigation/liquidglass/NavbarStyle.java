@@ -88,9 +88,9 @@ public final class NavbarStyle {
         tint = TINT_COLORS[tintIndex];
         heightDp = intPref(Settings.GLASS_PILL_HEIGHT, 48, 84, 54);
         sideMarginDp = intPref(Settings.GLASS_SIDE_MARGIN, 0, 60, 22);
-        // Matches the 458 bar's position: its top sits about 36px (18dp at 2x) above the 4dp setting,
-        // and the Reels caption and seek bar stay above it. The gesture area's clearance is added on top.
-        bottomGapDp = 22;
+        // Matches the 458 bar's position on 459, measured side by side on the device (459 gives the
+        // bar a larger gesture-area clearance). That clearance is added on top of this gap.
+        bottomGapDp = 9;
         roundness = intPref(Settings.GLASS_ROUNDNESS, 10, 100, 100) / 100f;
         tabInsetDp = 6;
         selectionShade = 1.0f;
