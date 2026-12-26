@@ -321,8 +321,10 @@ final class LiquidGlassDrawable extends Drawable {
         // Real iOS 26 dark glass is rich smoked charcoal (~66% at default opacity 55%) all the way
         // to the hairline rim so bright video/text glows cleanly through without turning beige.
         // Light mode stays crisp milky white (~64%) with clearer crystal bezel edges.
+        // Dark glass lets more of the content behind show through (the iPhone bar ghosts the
+        // icons and video behind it), so its base tint is lower than the first port used.
         float base = dark
-                ? Math.min(0.84f, 0.22f + 0.80f * style.opacity)
+                ? Math.min(0.84f, 0.12f + 0.72f * style.opacity)
                 : Math.min(0.86f, 0.20f + 0.80f * style.opacity);
         if (backdropLuminance < 0f || overMedia) return base;
         float extra = dark ? 0.06f * smoothstep(0.45f, 0.85f, backdropLuminance)
