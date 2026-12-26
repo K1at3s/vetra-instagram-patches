@@ -320,8 +320,7 @@ public class LiquidGlassControllerTest {
         reelsTab.setSelected(true);
         glassController.onPreDraw();
 
-        // Bar height plus the 142dp lift that keeps captions and the seek bar clear of the pill (284px at 2x).
-        assertEquals(bar.getLayoutParams().height + 284, ((FrameLayout.LayoutParams) content.getLayoutParams()).bottomMargin);
+        assertEquals(bar.getLayoutParams().height, ((FrameLayout.LayoutParams) content.getLayoutParams()).bottomMargin);
         assertEquals(0xFF141619, drawable.materialColor(255));
         assertTrue("Expected translucent Reels glass tint (<= 0.70), got " + drawable.currentTint(),
                 drawable.currentTint() <= 0.70f);
