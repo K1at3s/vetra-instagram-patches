@@ -28,8 +28,6 @@ import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.view.TextureView;
 
 /**
  * Background drawable for the tab bar that renders a floating Liquid Glass pill.
@@ -456,7 +454,6 @@ final class LiquidGlassDrawable extends Drawable {
 
         boolean glassDrawn = false;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && canvas.isHardwareAccelerated()) {
-            if (overMedia) drawMediaStrip(canvas);
             glassDrawn = drawBackdrop(canvas, radius);
         }
         if (!glassDrawn || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || style.refraction <= 0f
@@ -501,60 +498,6 @@ final class LiquidGlassDrawable extends Drawable {
     }
 
 
-    /** Blurred reflection of the reel's bottom edge, filling the strip behind the pill. */
-    private RenderNode mediaStrip;
-
-    /**
-     * Instagram ends the reel above the bar; iPhone plays it on behind the glass, sharp. Carries
-     * the picture on by mirroring its bottom edge into the bar's area. Only the video and photo
-     * are mirrored, so the caption and buttons never show up upside down.
-     */
-    @android.annotation.TargetApi(Build.VERSION_CODES.S)
-    private void drawMediaStrip(Canvas canvas) {
-        if (!(host.getParent() instanceof ViewGroup)) return;
-        ViewGroup parent = (ViewGroup) host.getParent();
-        int hostIndex = parent.indexOfChild(host);
-        Rect b = getBounds();
-        if (hostIndex <= 0 || b.width() <= 0 || b.height() <= 0) return;
-        int w = b.width(), h = b.height();
-        if (mediaStrip == null) mediaStrip = new RenderNode("LiquidGlassMediaStrip");
-        mediaStrip.setPosition(0, 0, w, h);
-        float left = host.getLeft() + host.getTranslationX() + b.left;
-        float edge = host.getTop() + host.getTranslationY();
-        RecordingCanvas rc = mediaStrip.beginRecording(w, h);
-        try {
-            rc.drawColor(Color.BLACK);
-            rc.scale(1f, -1f);
-            rc.translate(-left, -edge);
-            for (int i = 0; i < hostIndex; i++) drawMedia(rc, parent.getChildAt(i), w);
-        } finally {
-            mediaStrip.endRecording();
-        }
-        int save = canvas.save();
-        canvas.translate(b.left, b.top);
-        canvas.clipRect(0, 0, w, h);
-        canvas.drawRenderNode(mediaStrip);
-        canvas.restoreToCount(save);
-    }
-
-    /** Draws the videos and page-wide pictures under {@code view}, where they are on screen. */
-    private static void drawMedia(Canvas canvas, View view, int pageWidth) {
-        if (view.getVisibility() != View.VISIBLE || view.getAlpha() == 0f
-                || view instanceof EdgeBlurView) return;
-        int save = canvas.save();
-        canvas.translate(view.getLeft(), view.getTop());
-        canvas.concat(view.getMatrix());
-        if (view instanceof TextureView
-                || view instanceof ImageView && view.getWidth() >= pageWidth * 0.8f) {
-            view.draw(canvas);
-        } else if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            canvas.translate(-group.getScrollX(), -group.getScrollY());
-            for (int i = 0; i < group.getChildCount(); i++) drawMedia(canvas, group.getChildAt(i), pageWidth);
-        }
-        canvas.restoreToCount(save);
-    }
-
     /**
      * Records every sibling drawn below the tab bar into a RenderNode and draws it back
      * through the glass effect. Returns false if there was nothing to record.
@@ -575,7 +518,7 @@ final class LiquidGlassDrawable extends Drawable {
         // Tight, clean iOS 26 optical bend along the curved edge without fish-eye haloing.
         float strength = !refract ? 0f
                 : southstar21 ? -28f * density * refraction / 0.6f
-                : -refraction * (dark ? 0.42f : 0.70f) * pill.height() * (1f + 0.45f * liquid);
+                : -refraction * (dark ? 0.42f : 0.52f) * pill.height() * (1f + 0.45f * liquid);
         // On Android 13+ with the dual-layer shader, keep the backdrop pre-blur light (<= 1.5dp)
         // so bezel refraction stays razor-sharp, while the shader applies full bodyBlur inside.
         int preBlurPx = refract ? Math.min(blurRadiusPx, Math.round(3f * density)) : blurRadiusPx;
@@ -600,16 +543,7 @@ final class LiquidGlassDrawable extends Drawable {
         RecordingCanvas rc = backdrop.beginRecording(w, h);
         try {
             rc.translate(pad - originX, pad - originY);
-            // On Reels nothing but the blurred strip is behind the pill (see drawMediaStrip).
-            boolean strip = overMedia && mediaStrip != null && mediaStrip.hasDisplayList();
-            if (strip) {
-                int save = rc.save();
-                rc.translate(host.getLeft() + host.getTranslationX() + getBounds().left,
-                        host.getTop() + host.getTranslationY() + getBounds().top);
-                rc.drawRenderNode(mediaStrip);
-                rc.restoreToCount(save);
-            }
-            for (int i = 0; !strip && i < hostIndex; i++) {
+            for (int i = 0; i < hostIndex; i++) {
                 View child = parent.getChildAt(i);
                 if (child.getVisibility() != View.VISIBLE || child.getAlpha() == 0f) continue;
                 // The edge blur sits between content and bar; the glass blurs on its own.
@@ -734,7 +668,7 @@ final class LiquidGlassDrawable extends Drawable {
         shader.setFloatUniform("size", w - 2f * pad, h - 2f * pad);
         shader.setFloatUniform("radius", radius);
         // Tight 10dp optical bezel matching iPhone's crisp edge bend without a thick blurry ring.
-        shader.setFloatUniform("bezel", Math.min(radius, (southstar21 ? 20f : (dark ? 18f : 24f) + 6f * liquid) * density));
+        shader.setFloatUniform("bezel", Math.min(radius, (southstar21 ? 20f : (dark ? 18f : 20f) + 6f * liquid) * density));
         shader.setFloatUniform("strength", strength);
         // Subtle chromatic dispersion along the curved rim.
         shader.setFloatUniform("dispersion", Math.max(-2.0f * density, Math.min(2.0f * density, strength * 0.10f)));

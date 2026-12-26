@@ -44,6 +44,11 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private final int tabIconId;
     private final int tabAvatarId;
     private final int tabDotId;
+    private final int reelMediaId, reelPagerId;
+    private View reelPager;
+    /** Reel overlays (caption, buttons, seek bar) moved up to stay above the bar. */
+    private final java.util.Set<View> liftedOverlays =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
     /** Instagram's own badge backgrounds, to put back when a badge grows to show a count. */
     private final java.util.WeakHashMap<View, Drawable> dotBackgrounds = new java.util.WeakHashMap<>();
     /** Siblings whose bottom margin reserves room for the tab bar, and which we now manage. */
@@ -114,6 +119,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         this.tabPagerId = LiquidGlassNavBar.findId(bar.getContext(), "swipeable_tab_view_pager");
         this.tabIconId = LiquidGlassNavBar.findId(bar.getContext(), "tab_icon");
         this.tabAvatarId = LiquidGlassNavBar.findId(bar.getContext(), "tab_avatar");
+        this.reelMediaId = LiquidGlassNavBar.findId(bar.getContext(), "clips_media_component");
+        this.reelPagerId = LiquidGlassNavBar.findId(bar.getContext(), "clips_viewer_view_pager");
         this.tabDotId = LiquidGlassNavBar.findId(bar.getContext(), "notification");
         this.sampler = new BackdropSampler(bar, glass::setBackdropLuminance);
         this.snapshots = new SurfaceSnapshots(bar);
@@ -556,6 +563,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         updateSystemBarInsets();
         enforceGeometry();
         enforceContentMargins();
+        liftReelOverlays();
         sizeIcons();
         flattenDots();
         enforceEdgeBlurs(live);
@@ -910,7 +918,52 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
      * rail, and photo/carousel Reels) stays 100% intact without clipping or overlapping the pill.
      */
     private boolean contentBehindBar() {
-        return extendContent && !isReelsSelected();
+        return extendContent && (!isReelsSelected() || reelRunsUnderBar());
+    }
+
+    /** As on iPhone the reel plays on behind the glass, its overlay staying above the bar. */
+    private boolean reelRunsUnderBar() {
+        return extendContent && reelMediaId != 0 && LiquidGlassNavBar.effectsActive()
+                && LiquidGlassNavBar.reelsClearGlass();
+    }
+
+    /**
+     * Each reel is one Litho view: the video first, then what's drawn over it. With the reel
+     * taller, move everything after the video up by what was added, to where it was before.
+     * Litho reuses these views, so whatever is no longer a reel overlay is put back.
+     */
+    private void liftReelOverlays() {
+        java.util.List<View> current = new java.util.ArrayList<>();
+        if (!preview && isReelsSelected() && isBarShown() && reelRunsUnderBar() && appliedHeight > 0) {
+            if (reelPager == null || !reelPager.isAttachedToWindow()) {
+                reelPager = bar.getRootView().findViewById(reelPagerId);
+            }
+            if (reelPager instanceof ViewGroup) collectOverlays((ViewGroup) reelPager, current, 0);
+        }
+        float lift = -(appliedHeight + bottomInset);
+        for (View overlay : current) {
+            if (overlay.getTranslationY() != lift) overlay.setTranslationY(lift);
+        }
+        for (java.util.Iterator<View> it = liftedOverlays.iterator(); it.hasNext(); ) {
+            View view = it.next();
+            if (view == null || current.contains(view)) continue;
+            view.setTranslationY(0f);
+            it.remove();
+        }
+        liftedOverlays.addAll(current);
+    }
+
+    private void collectOverlays(ViewGroup group, java.util.List<View> out, int depth) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (!(child instanceof ViewGroup)) continue;
+            ViewGroup next = (ViewGroup) child;
+            if (child.getId() == reelMediaId) {
+                for (int j = 1; j < next.getChildCount(); j++) out.add(next.getChildAt(j));
+            } else if (depth < 6) {
+                collectOverlays(next, out, depth + 1);
+            }
+        }
     }
 
     /** False while Instagram hides the bar (gone, collapsed or slid off screen). */
