@@ -57,12 +57,12 @@ public class LiquidGlassControllerTest {
     public void defaultStyleMatchesFloatingClearPreferences() {
         NavbarStyle style = NavbarStyle.get();
         assertEquals(54, style.heightDp);
-        assertEquals(22, style.sideMarginDp);
+        assertEquals(19, style.sideMarginDp);
         assertEquals(4, style.selectionWidthDp);
         assertEquals(5, style.selectionInsetDp);
         assertEquals(0xFF141619, style.material(true, 255));
         assertEquals(0xFFFFFFFF, style.material(false, 255));
-        assertEquals(8f, style.blurDp, 0.001f);
+        assertEquals(2f, style.blurDp, 0.001f);
         assertEquals(0.55f, style.opacity, 0.001f);
         assertFalse(style.tiltLight);
         assertFalse(SharedPref.getBooleanPref(Settings.GLASS_REELS_FULL_SCREEN));

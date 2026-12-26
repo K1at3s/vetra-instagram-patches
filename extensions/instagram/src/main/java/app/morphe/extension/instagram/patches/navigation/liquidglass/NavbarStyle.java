@@ -76,7 +76,7 @@ public final class NavbarStyle {
 
     private NavbarStyle(int version) {
         this.version = version;
-        blurDp = intPref(Settings.GLASS_BLUR_RADIUS, 0, 40, 8);
+        blurDp = intPref(Settings.GLASS_BLUR_RADIUS, 0, 40, 2);
         refraction = intPref(Settings.GLASS_REFRACTION, 0, 100, 60) / 100f;
         opacity = intPref(Settings.GLASS_OPACITY, 0, 100, 55) / 100f;
         vibrancy = 1.25f;
@@ -87,7 +87,7 @@ public final class NavbarStyle {
         int tintIndex = intPref(Settings.GLASS_TINT, 0, TINT_COLORS.length - 1, 0);
         tint = TINT_COLORS[tintIndex];
         heightDp = intPref(Settings.GLASS_PILL_HEIGHT, 48, 84, 54);
-        sideMarginDp = intPref(Settings.GLASS_SIDE_MARGIN, 0, 60, 22);
+        sideMarginDp = intPref(Settings.GLASS_SIDE_MARGIN, 0, 60, 19);
         // Matches the 458 bar's position on 459, measured side by side on the device (459 gives the
         // bar a larger gesture-area clearance). That clearance is added on top of this gap.
         bottomGapDp = 9;

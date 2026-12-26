@@ -327,8 +327,8 @@ final class LiquidGlassDrawable extends Drawable {
         float base = dark
                 ? Math.min(0.80f, 0.22f + 0.50f * style.opacity)
                 : Math.min(0.90f, 0.36f + 0.80f * style.opacity);
-        // On Reels the glass shows the reel sampled above it, a little clearer still.
-        if (overMedia) return dark ? base * 0.85f : base;
+        // On Reels iPhone's bar is a shade darker than the blurred video around it.
+        if (overMedia) return base;
         if (backdropLuminance < 0f) return base;
         // Over a white card iPhone keeps the dark bar a deep smoky glass instead of a mid-grey
         // slab with washed-out icons, so darken it over bright content.
@@ -523,7 +523,7 @@ final class LiquidGlassDrawable extends Drawable {
         int w = b.width(), h = b.height();
         if (mediaStrip == null) {
             mediaStrip = new RenderNode("LiquidGlassMediaStrip");
-            float r = 28f * density;
+            float r = 20f * density;
             mediaStrip.setRenderEffect(RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP));
         }
         mediaStrip.setPosition(0, 0, w, h);
@@ -553,7 +553,7 @@ final class LiquidGlassDrawable extends Drawable {
         canvas.translate(b.left, b.top);
         canvas.clipRect(0, 0, w, h);
         canvas.drawRenderNode(mediaStrip);
-        canvas.drawColor(dark ? 0x59000000 : 0x40FFFFFF);
+        canvas.drawColor(dark ? 0x33000000 : 0x40FFFFFF);
         canvas.restoreToCount(save);
     }
 
@@ -597,22 +597,19 @@ final class LiquidGlassDrawable extends Drawable {
         // Pill origin in the parent's coordinate space.
         float originX = host.getLeft() + host.getTranslationX() + pill.left;
         float originY = host.getTop() + host.getTranslationY() + pill.top;
-        // On Reels the content stops above the bar (so the caption and right rail stay clear of
-        // it), which leaves the strip behind the pill empty and the glass reads as black. Sample
-        // the band just above the pill instead: the playing reel, blurred, so the glass carries
-        // the video's colors. The whole sampled band, blur padding included, goes above the
-        // bar's top; otherwise its lower part is the empty strip and turns into a black band.
-        if (overMedia) {
-            float barTop = host.getTop() + host.getTranslationY();
-            float above = barTop - pill.height() - pad;
-            if (above >= 0f) originY = Math.min(originY, above);
-            else if (originY >= pill.height()) originY -= pill.height();
-        }
-
         RecordingCanvas rc = backdrop.beginRecording(w, h);
         try {
             rc.translate(pad - originX, pad - originY);
-            for (int i = 0; i < hostIndex; i++) {
+            // On Reels nothing but the blurred strip is behind the pill (see drawMediaStrip).
+            boolean strip = overMedia && mediaStrip != null && mediaStrip.hasDisplayList();
+            if (strip) {
+                int save = rc.save();
+                rc.translate(host.getLeft() + host.getTranslationX() + getBounds().left,
+                        host.getTop() + host.getTranslationY() + getBounds().top);
+                rc.drawRenderNode(mediaStrip);
+                rc.restoreToCount(save);
+            }
+            for (int i = 0; !strip && i < hostIndex; i++) {
                 View child = parent.getChildAt(i);
                 if (child.getVisibility() != View.VISIBLE || child.getAlpha() == 0f) continue;
                 // The edge blur sits between content and bar; the glass blurs on its own.
