@@ -517,7 +517,7 @@ final class LiquidGlassDrawable extends Drawable {
         // Tight, clean iOS 26 optical bend along the curved edge without fish-eye haloing.
         float strength = !refract ? 0f
                 : southstar21 ? -28f * density * refraction / 0.6f
-                : -refraction * 0.20f * pill.height() * (1f + 0.45f * liquid);
+                : -refraction * 0.42f * pill.height() * (1f + 0.45f * liquid);
         // On Android 13+ with the dual-layer shader, keep the backdrop pre-blur light (<= 1.5dp)
         // so bezel refraction stays razor-sharp, while the shader applies full bodyBlur inside.
         int preBlurPx = refract ? Math.min(blurRadiusPx, Math.round(1.5f * density)) : blurRadiusPx;
@@ -680,7 +680,7 @@ final class LiquidGlassDrawable extends Drawable {
         shader.setFloatUniform("size", w - 2f * pad, h - 2f * pad);
         shader.setFloatUniform("radius", radius);
         // Tight 10dp optical bezel matching iPhone's crisp edge bend without a thick blurry ring.
-        shader.setFloatUniform("bezel", Math.min(radius, (southstar21 ? 20f : 10f + 5f * liquid) * density));
+        shader.setFloatUniform("bezel", Math.min(radius, (southstar21 ? 20f : 18f + 6f * liquid) * density));
         shader.setFloatUniform("strength", strength);
         // Subtle chromatic dispersion along the curved rim.
         shader.setFloatUniform("dispersion", Math.max(-2.0f * density, Math.min(2.0f * density, strength * 0.10f)));
@@ -691,7 +691,7 @@ final class LiquidGlassDrawable extends Drawable {
         shader.setFloatUniform("saturation", (dark ? 0.80f : 1.24f) * (southstar21 ? 1.2f : 1f));
         // Dark mode keeps rich smoked glass all the way to the hairline border (no bright halo);
         // light mode clears the outer rim so curved colors refract cleanly like crystal.
-        shader.setFloatUniform("edgeClear", dark ? 0.12f : 0.58f);
+        shader.setFloatUniform("edgeClear", dark ? 0.35f : 0.58f);
         shader.setFloatUniform("edgeWidth", (dark ? 5.0f : 9.0f) * density);
         shader.setFloatUniform("sideGlare", 0f);
         int material = materialColor(255);
