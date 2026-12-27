@@ -36,6 +36,9 @@ jobs:
           java-version: '17'
           cache: gradle
 
+      - name: Build libraries from source
+        uses: ./.github/actions/build-libraries
+
       - name: Resolve release version and channel
         id: version
         shell: bash
