@@ -954,6 +954,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         float lift = -(appliedHeight + bottomInset);
         for (View overlay : current) {
             if (overlay.getTranslationY() != lift) overlay.setTranslationY(lift);
+            cancelCounterShift(overlay, lift);
         }
         for (java.util.Iterator<View> it = liftedOverlays.iterator(); it.hasNext(); ) {
             View view = it.next();
@@ -962,6 +963,20 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             it.remove();
         }
         liftedOverlays.addAll(current);
+    }
+
+    /**
+     * Back on the tab, Instagram pushes what's inside a lifted overlay down by exactly the lift,
+     * which hides the caption behind the bar again. Takes that push off.
+     */
+    static void cancelCounterShift(View view, float lift) {
+        if (lift == 0f || !(view instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.getTranslationY() == -lift) child.setTranslationY(0f);
+            cancelCounterShift(child, lift);
+        }
     }
 
     /**

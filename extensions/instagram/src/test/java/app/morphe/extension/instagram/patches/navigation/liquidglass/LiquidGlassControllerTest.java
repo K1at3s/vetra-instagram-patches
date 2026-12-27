@@ -402,6 +402,23 @@ public class LiquidGlassControllerTest {
     }
 
     @Test
+    public void onlyTheCounterShiftIsTakenOffALiftedOverlay() {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        FrameLayout overlay = new FrameLayout(context), row = new FrameLayout(context);
+        View pushed = new View(context), animating = new View(context);
+        pushed.setTranslationY(241f);
+        animating.setTranslationY(12f);
+        row.addView(pushed);
+        row.addView(animating);
+        overlay.addView(row);
+
+        LiquidGlassController.cancelCounterShift(overlay, -241f);
+
+        assertEquals(0f, pushed.getTranslationY(), 0f);
+        assertEquals(12f, animating.getTranslationY(), 0f);
+    }
+
+    @Test
     public void reelOverlaysAreTheViewsBesideTheVideo() {
         android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
         FrameLayout pager = new FrameLayout(context), page = new FrameLayout(context);
