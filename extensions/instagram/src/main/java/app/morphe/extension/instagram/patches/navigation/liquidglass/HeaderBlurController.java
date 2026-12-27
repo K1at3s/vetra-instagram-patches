@@ -421,8 +421,7 @@ final class HeaderBlurController {
         // nothing when the header has slid away, and the stories stay sharp near the top.
         int shownTitle = 0;
         if (titleRow > 0) {
-            float slid = Math.min(0f, wrapper.getTop() + wrapper.getTranslationY());
-            shownTitle = Math.round(Math.max(0f, titleRow + slid)
+            shownTitle = Math.round(titleRow * titleShowing(h, inset)
                     * (tray != 0 ? 1f : scrolledFraction(scroller, titleRow)));
         }
         // As on iPhone the effect ends where what it backs ends: at the status bar, or at the
@@ -783,6 +782,23 @@ final class HeaderBlurController {
         // Ignore the page's own slide (pager animations) when measuring where it sits.
         int y = Math.round(location[1] - page.getTranslationY());
         return y > 0 && y <= top + Math.round(4 * density) ? y : 0;
+    }
+
+    /**
+     * How much of the header's title is on screen, 0..1. Instagram hides the header on scroll by
+     * moving or fading one of several views around it, so ask where the title ended up.
+     */
+    private float titleShowing(Header h, int inset) {
+        View title = h.header.findViewById(titleTextId);
+        if (title == null || !title.isShown() || title.getHeight() <= 0) return 0f;
+        float alpha = 1f;
+        for (View v = title; v != h.page && v != null; ) {
+            alpha *= v.getAlpha();
+            v = v.getParent() instanceof View ? (View) v.getParent() : null;
+        }
+        title.getLocationInWindow(location);
+        float below = (location[1] + title.getHeight() - inset) / (float) title.getHeight();
+        return alpha * Math.max(0f, Math.min(1f, below));
     }
 
     /**
