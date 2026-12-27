@@ -227,7 +227,11 @@ final class HeaderBlurController {
         titleTextId = id(ctx, "title_text");
         titleChevronId = id(ctx, "title_chevron");
         storiesRowId = id(ctx, "reels_tray_container");
+        statusIcons = new StatusIconTone();
     }
+
+    private static final float STATUS_TINT = 0.35f;
+    private final StatusIconTone statusIcons;
 
     private static int id(android.content.Context ctx, String name) {
         return LiquidGlassNavBar.findId(ctx, name);
@@ -265,6 +269,7 @@ final class HeaderBlurController {
         this.live = live;
         relaidOut = false;
         if (reelsSelected) {
+            statusIcons.endFrame();
             for (Header h : headers.values()) {
                 if (h == null) continue;
                 if (h.blur.getVisibility() != View.GONE) h.blur.setVisibility(View.GONE);
@@ -295,6 +300,7 @@ final class HeaderBlurController {
             }
             enforce(h, dark);
         }
+        statusIcons.endFrame();
         return relaidOut;
     }
 
@@ -427,6 +433,11 @@ final class HeaderBlurController {
         // As on iPhone the effect ends where what it backs ends: at the status bar, or at the
         // title row while that is showing. The tail past them stayed on screen as a smeared band.
         h.blur.setExtent(titleRow > 0 ? height - titleRow - h.blur.extraTop + shownTitle : -1);
+        // With only the status bar to back in light theme, iOS barely tints: dark content stays
+        // dark under it, and the icons turn white instead.
+        boolean statusOnly = titleRow > 0 && !dark && tray == 0;
+        float title = statusOnly ? shownTitle / (float) titleRow : 1f;
+        h.blur.setTintScale(STATUS_TINT + (1f - STATUS_TINT) * title);
         if (h.blur.getTranslationY() != 0f) h.blur.setTranslationY(0f);
         clipHeader(h, inset);
 
@@ -443,6 +454,7 @@ final class HeaderBlurController {
         h.blur.setDark(dark);
         h.blur.setSolid(tray);
         if (tray != 0) return;
+        if (statusOnly && shownTitle == 0 && inset > 0 && strength >= 1f) statusIcons.follow(h.page, inset);
         h.blur.setBackgroundColorBehind(colorBehind(h.page, dark));
         h.snapshotRegion.set(0, -inset, h.page.getWidth(), -inset + height);
         if (!live && !h.snapshots.copying(h.snapshotRegion)) return;

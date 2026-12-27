@@ -402,6 +402,14 @@ public class LiquidGlassControllerTest {
     }
 
     @Test
+    public void statusIconsFollowTheContentWithoutFlickering() {
+        assertTrue(StatusIconTone.darkIcons(0.9f, false));
+        assertFalse(StatusIconTone.darkIcons(0.1f, true));
+        assertTrue(StatusIconTone.darkIcons(0.5f, true));
+        assertFalse(StatusIconTone.darkIcons(0.5f, false));
+    }
+
+    @Test
     public void anEnlargedVideoReachesTheStatusBarOnlyAtTheTop() {
         assertEquals(2670f / 2133f, LiquidGlassController.fillScale(1200, 2670, 1200, 2133), 0.001f);
         assertEquals(198, LiquidGlassController.fillClipTop(198, 1.25f, 140, 0));
