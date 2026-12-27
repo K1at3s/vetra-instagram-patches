@@ -226,9 +226,10 @@ public class FriendshipStatusIndicator {
                     int[] pos = positionInAncestor(target, (View) root);
                     if (pos != null) {
                         int gap = Dim.dp6;
-                        // Centered under the photo (story ring included), clear of the ring.
+                        // Centered under the photo (story ring included), clear of the ring. One too
+                        // wide for that lines up with the bio text instead.
                         int left = pos[0] + (target.getWidth() - status.getWidth()) / 2;
-                        left = Math.max(Dim.dp8, left);
+                        left = Math.max(Dim.dp16, left);
                         status.setTranslationX(left - status.getLeft());
                         status.setTranslationY(pos[1] + target.getHeight() + gap - status.getTop());
                         // Push the rows under the photo down so the indicator does not cover the bio.
