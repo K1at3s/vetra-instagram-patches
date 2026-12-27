@@ -216,7 +216,22 @@ public class HookFlags {
      * so the switch takes effect after Instagram's own restart, like the flags.
      */
     public static boolean localPlusEnabled() {
-        return SharedPref.getBooleanPref(Settings.LOCAL_PLUS);
+        return !plusFeatures().isEmpty();
+    }
+
+    private static java.util.Set<LocalPlus.Feature> plusFeatures() {
+        // Whoever had the single Local Plus switch on keeps everything it opened.
+        if (SharedPref.getBooleanPref(Settings.LOCAL_PLUS)) {
+            for (LocalPlus.Feature feature : LocalPlus.Feature.values()) {
+                SharedPref.setBooleanPref(feature.setting.key, true);
+            }
+            SharedPref.setBooleanPref(Settings.LOCAL_PLUS.key, false);
+        }
+        java.util.Set<LocalPlus.Feature> features = java.util.EnumSet.noneOf(LocalPlus.Feature.class);
+        for (LocalPlus.Feature feature : LocalPlus.Feature.values()) {
+            if (SharedPref.getBooleanPref(feature.setting)) features.add(feature);
+        }
+        return features;
     }
 
     public static boolean hideInboxSuggestions(String category) {        // The same response also carries pending follow requests.
@@ -252,9 +267,7 @@ public class HookFlags {
             if (SettingsStatus.recommendedFlags) {
                 BOOL_FLAGS.putAll(choices);
             }
-            if (SharedPref.getBooleanPref(Settings.LOCAL_PLUS)) {
-                LocalPlus.apply(BOOL_FLAGS, LONG_FLAGS);
-            }
+            LocalPlus.apply(plusFeatures(), BOOL_FLAGS, LONG_FLAGS);
         }
     }
 

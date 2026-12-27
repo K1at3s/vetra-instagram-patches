@@ -14,7 +14,7 @@ public class LocalPlusTest {
         Map<String, Boolean> booleans = new HashMap<>();
         Map<String, Long> longs = new HashMap<>();
 
-        LocalPlus.apply(booleans, longs);
+        LocalPlus.apply(java.util.EnumSet.allOf(LocalPlus.Feature.class), booleans, longs);
 
         assertEquals(Boolean.TRUE, booleans.get("123645::1")); // has_access_to_ig_plus
         assertEquals(Boolean.TRUE, booleans.get("107913::0")); // story peeks
@@ -34,5 +34,21 @@ public class LocalPlusTest {
         assertNull(booleans.get("125004")); // never force universal id that enables 125004::0 upsell
         assertEquals(Boolean.FALSE, booleans.get("125004::0")); // story fonts upsell off
         assertEquals(Long.valueOf(100), longs.get("106589::2"));
+    }
+
+    @Test
+    public void eachSwitchOpensOnlyItsOwnFeature() {
+        Map<String, Boolean> booleans = new HashMap<>();
+        Map<String, Long> longs = new HashMap<>();
+
+        LocalPlus.apply(java.util.EnumSet.of(LocalPlus.Feature.MESSAGE_PEEK), booleans, longs);
+
+        assertEquals(Boolean.TRUE, booleans.get("117726::0"));
+        assertEquals(Boolean.TRUE, booleans.get("123645::1"));
+        assertNull(booleans.get("107913::0")); // story peeks stay as Instagram has them
+
+        booleans.clear();
+        LocalPlus.apply(java.util.EnumSet.noneOf(LocalPlus.Feature.class), booleans, longs);
+        assertEquals(0, booleans.size());
     }
 }
