@@ -394,6 +394,14 @@ public class LiquidGlassControllerTest {
         controller.destroy();
     }
     @Test
+    public void onlyTallReelVideosGrowToFillThePage() {
+        assertEquals(2530f / 2133f, LiquidGlassController.fillScale(1200, 2530, 1200, 2133), 0.001f);
+        assertEquals(1f, LiquidGlassController.fillScale(1200, 2530, 1200, 1500), 0f);
+        assertEquals(1f, LiquidGlassController.fillScale(1200, 2530, 1200, 675), 0f);
+        assertEquals(1f, LiquidGlassController.fillScale(1200, 2289, 1200, 2289), 0f);
+    }
+
+    @Test
     public void reelOverlaysAreTheViewsBesideTheVideo() {
         android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
         FrameLayout pager = new FrameLayout(context), page = new FrameLayout(context);

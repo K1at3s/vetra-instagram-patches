@@ -518,7 +518,7 @@ final class LiquidGlassDrawable extends Drawable {
         // Tight, clean iOS 26 optical bend along the curved edge without fish-eye haloing.
         float strength = !refract ? 0f
                 : southstar21 ? -28f * density * refraction / 0.6f
-                : -refraction * (dark ? 0.42f : 0.52f) * pill.height() * (1f + 0.45f * liquid);
+                : -refraction * (dark ? 0.42f : 0.30f) * pill.height() * (1f + 0.45f * liquid);
         // On Android 13+ with the dual-layer shader, keep the backdrop pre-blur light (<= 1.5dp)
         // so bezel refraction stays razor-sharp, while the shader applies full bodyBlur inside.
         int preBlurPx = refract ? Math.min(blurRadiusPx, Math.round(3f * density)) : blurRadiusPx;

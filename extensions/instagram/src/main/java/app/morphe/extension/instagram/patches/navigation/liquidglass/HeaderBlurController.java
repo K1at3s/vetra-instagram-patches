@@ -403,7 +403,11 @@ final class HeaderBlurController {
         // The header row sits over the content itself (its buttons have their glass circles).
         // Its tail follows the Glass studio's Reach, so read that before sizing it.
         h.blur.syncLook();
-        int height = inset + cameraBottom(h.page) + h.blur.extraTop;
+        // A header with a title and nothing behind it also needs the blur under the title row,
+        // or a post's name scrolling by is read through it.
+        int titleRow = titleTextId != 0 && h.header.findViewById(titleTextId) != null
+                ? h.header.getHeight() : 0;
+        int height = inset + cameraBottom(h.page) + titleRow + h.blur.extraTop;
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) h.blur.getLayoutParams();
         if ((wrapper.getHeight() > 0 && lp.height != height) || lp.topMargin != -inset) {
             if (wrapper.getHeight() > 0) lp.height = height;

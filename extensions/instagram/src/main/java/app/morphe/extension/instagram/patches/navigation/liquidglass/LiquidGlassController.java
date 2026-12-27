@@ -45,6 +45,12 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     private final int tabAvatarId;
     private final int tabDotId;
     private final int reelMediaId, reelPagerId;
+    private final int reelVideoLayoutId, reelVideoId, reelFooterId;
+    /** Reel videos enlarged to fill the page, and Instagram's footer spacers we collapsed. */
+    private final java.util.Set<View> filledVideos =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<View, Boolean>());
+    private final java.util.Set<View> hiddenSpacers =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<View, Boolean>());
     private View reelPager;
     /** Reel overlays (caption, buttons, seek bar) moved up to stay above the bar. */
     private final java.util.Set<View> liftedOverlays =
@@ -121,6 +127,9 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         this.tabAvatarId = LiquidGlassNavBar.findId(bar.getContext(), "tab_avatar");
         this.reelMediaId = LiquidGlassNavBar.findId(bar.getContext(), "clips_media_component");
         this.reelPagerId = LiquidGlassNavBar.findId(bar.getContext(), "clips_viewer_view_pager");
+        this.reelVideoLayoutId = LiquidGlassNavBar.findId(bar.getContext(), "clips_viewer_video_layout");
+        this.reelVideoId = LiquidGlassNavBar.findId(bar.getContext(), "clips_video_container");
+        this.reelFooterId = LiquidGlassNavBar.findId(bar.getContext(), "clips_footer_mask_container");
         this.tabDotId = LiquidGlassNavBar.findId(bar.getContext(), "notification");
         this.sampler = new BackdropSampler(bar, glass::setBackdropLuminance);
         this.snapshots = new SurfaceSnapshots(bar);
@@ -564,6 +573,8 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         enforceGeometry();
         enforceContentMargins();
         liftReelOverlays();
+        fillReelVideos();
+        collapseReelFooter();
         sizeIcons();
         flattenDots();
         enforceEdgeBlurs(live);
@@ -951,6 +962,100 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             it.remove();
         }
         liftedOverlays.addAll(current);
+    }
+
+    /**
+     * In the taller page Instagram shrinks a tall video to 9:16 and leaves it black above and
+     * below. As on iPhone, enlarge it until it fills the page, losing a little at the sides.
+     */
+    private void fillReelVideos() {
+        java.util.List<View> current = new java.util.ArrayList<>();
+        if (reelsFillBehindBar() && reelPager instanceof ViewGroup && reelVideoLayoutId != 0) {
+            collectById((ViewGroup) reelPager, reelVideoLayoutId, current, 0);
+        }
+        for (View layout : current) {
+            View video = layout.findViewById(reelVideoId);
+            float scale = video == null || video.getParent() != layout ? 1f
+                    : fillScale(layout.getWidth(), layout.getHeight(), video.getWidth(), video.getHeight());
+            if (scale == 1f) {
+                unfill(layout);
+                filledVideos.remove(layout);
+                continue;
+            }
+            float pivotX = layout.getWidth() / 2f, pivotY = scale * video.getTop() / (scale - 1f);
+            if (layout.getPivotX() != pivotX) layout.setPivotX(pivotX);
+            if (layout.getPivotY() != pivotY) layout.setPivotY(pivotY);
+            if (layout.getScaleX() != scale) layout.setScaleX(scale);
+            if (layout.getScaleY() != scale) layout.setScaleY(scale);
+            // Only the video is enlarged: nothing of this page may spill onto the next one.
+            android.graphics.Rect clip = new android.graphics.Rect(0, video.getTop(),
+                    layout.getWidth(), video.getBottom());
+            if (!clip.equals(layout.getClipBounds())) layout.setClipBounds(clip);
+            filledVideos.add(layout);
+        }
+        for (java.util.Iterator<View> it = filledVideos.iterator(); it.hasNext(); ) {
+            View view = it.next();
+            if (view == null || current.contains(view)) continue;
+            unfill(view);
+            it.remove();
+        }
+    }
+
+    private void unfill(View layout) {
+        if (!filledVideos.contains(layout)) return;
+        layout.setScaleX(1f);
+        layout.setScaleY(1f);
+        layout.setClipBounds(null);
+    }
+
+    /**
+     * How much a video {@code width} x {@code height} must grow to fill its page's height. 1 leaves
+     * it alone: it already does, or it isn't a full width portrait video (square and landscape
+     * ones would lose most of the picture).
+     */
+    static float fillScale(int pageWidth, int pageHeight, int width, int height) {
+        if (width <= 0 || width < pageWidth || height >= pageHeight || height < width * 1.6f) return 1f;
+        float scale = pageHeight / (float) height;
+        return scale > 1.25f ? 1f : scale;
+    }
+
+    /** Some reels get an empty strip under them for the tab bar; the video belongs there. */
+    private void collapseReelFooter() {
+        if (reelFooterId == 0) return;
+        if (!reelsFillBehindBar()) {
+            for (View spacer : hiddenSpacers) if (spacer != null) spacer.setVisibility(View.VISIBLE);
+            hiddenSpacers.clear();
+            return;
+        }
+        if (!(reelPager instanceof ViewGroup)) return;
+        for (android.view.ViewParent p = reelPager.getParent(); p instanceof ViewGroup; p = p.getParent()) {
+            View footer = ((ViewGroup) p).findViewById(reelFooterId);
+            if (!(footer instanceof ViewGroup)) continue;
+            ViewGroup group = (ViewGroup) footer;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                // The spacer is the one empty, unnamed view; reply bars and the like have ids.
+                if (child.getId() == View.NO_ID && child.getVisibility() == View.VISIBLE
+                        && child instanceof ViewGroup && ((ViewGroup) child).getChildCount() == 0) {
+                    child.setVisibility(View.GONE);
+                    hiddenSpacers.add(child);
+                    relaidOut = true;
+                }
+            }
+            return;
+        }
+    }
+
+    private boolean reelsFillBehindBar() {
+        return !preview && isReelsSelected() && isBarShown() && reelRunsUnderBar();
+    }
+
+    static void collectById(ViewGroup group, int id, java.util.List<View> out, int depth) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.getId() == id) out.add(child);
+            else if (child instanceof ViewGroup && depth < 8) collectById((ViewGroup) child, id, out, depth + 1);
+        }
     }
 
     /** Adds to {@code out} the views drawn after the one with {@code mediaId}, under {@code group}. */
