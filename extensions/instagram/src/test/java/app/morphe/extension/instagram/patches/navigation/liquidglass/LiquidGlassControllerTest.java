@@ -402,6 +402,14 @@ public class LiquidGlassControllerTest {
     }
 
     @Test
+    public void anEnlargedVideoReachesTheStatusBarOnlyAtTheTop() {
+        assertEquals(2670f / 2133f, LiquidGlassController.fillScale(1200, 2670, 1200, 2133), 0.001f);
+        assertEquals(198, LiquidGlassController.fillClipTop(198, 1.25f, 140, 0));
+        assertEquals(198, LiquidGlassController.fillClipTop(198, 1.25f, 140, -900));
+        assertEquals(310, LiquidGlassController.fillClipTop(198, 1.25f, 140, 2530));
+    }
+
+    @Test
     public void onlyTheCounterShiftIsTakenOffALiftedOverlay() {
         android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
         FrameLayout overlay = new FrameLayout(context), row = new FrameLayout(context);

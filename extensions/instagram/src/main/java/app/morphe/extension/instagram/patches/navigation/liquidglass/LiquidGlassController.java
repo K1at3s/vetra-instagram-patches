@@ -51,7 +51,17 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<View, Boolean>());
     private final java.util.Set<View> hiddenSpacers =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<View, Boolean>());
+    /** Parents of the reel video we stopped clipping so it shows behind the status bar. */
+    private final java.util.Set<ViewGroup> unclippedChildren =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<ViewGroup, Boolean>());
+    private final java.util.Set<ViewGroup> unclippedPadding =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<ViewGroup, Boolean>());
+    private final java.util.Set<View> hiddenPages =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<View, Boolean>());
     private View reelPager;
+    private final int reelHeaderId;
+    /** The Reels header whose shade we stretched over the status bar. */
+    private View raisedHeader;
     /** Reel overlays (caption, buttons, seek bar) moved up to stay above the bar. */
     private final java.util.Set<View> liftedOverlays =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
@@ -130,6 +140,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         this.reelVideoLayoutId = LiquidGlassNavBar.findId(bar.getContext(), "clips_viewer_video_layout");
         this.reelVideoId = LiquidGlassNavBar.findId(bar.getContext(), "clips_video_container");
         this.reelFooterId = LiquidGlassNavBar.findId(bar.getContext(), "clips_footer_mask_container");
+        this.reelHeaderId = LiquidGlassNavBar.findId(bar.getContext(), "clips_viewer_action_bar");
         this.tabDotId = LiquidGlassNavBar.findId(bar.getContext(), "notification");
         this.sampler = new BackdropSampler(bar, glass::setBackdropLuminance);
         this.snapshots = new SurfaceSnapshots(bar);
@@ -981,38 +992,153 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
 
     /**
      * In the taller page Instagram shrinks a tall video to 9:16 and leaves it black above and
-     * below. As on iPhone, enlarge it until it fills the page, losing a little at the sides.
+     * below. As on iPhone, enlarge it until it fills the page and the status bar above it, losing
+     * a little at the sides.
      */
     private void fillReelVideos() {
         java.util.List<View> current = new java.util.ArrayList<>();
+        int inset = 0;
         if (reelsFillBehindBar() && reelPager instanceof ViewGroup && reelVideoLayoutId != 0) {
             collectById((ViewGroup) reelPager, reelVideoLayoutId, current, 0);
+            reelPager.getLocationInWindow(location);
+            // Only the status bar: a pager further down is in a sheet or mid transition.
+            if (location[1] > 0 && location[1] <= dp(64)) inset = location[1];
         }
+        boolean extended = false;
         for (View layout : current) {
             View video = layout.findViewById(reelVideoId);
             float scale = video == null || video.getParent() != layout ? 1f
-                    : fillScale(layout.getWidth(), layout.getHeight(), video.getWidth(), video.getHeight());
+                    : fillScale(layout.getWidth(), layout.getHeight() + inset, video.getWidth(), video.getHeight());
             if (scale == 1f) {
                 unfill(layout);
                 filledVideos.remove(layout);
                 continue;
             }
-            float pivotX = layout.getWidth() / 2f, pivotY = scale * video.getTop() / (scale - 1f);
+            float pivotX = layout.getWidth() / 2f;
+            float pivotY = (scale * video.getTop() + inset) / (scale - 1f);
             if (layout.getPivotX() != pivotX) layout.setPivotX(pivotX);
             if (layout.getPivotY() != pivotY) layout.setPivotY(pivotY);
             if (layout.getScaleX() != scale) layout.setScaleX(scale);
             if (layout.getScaleY() != scale) layout.setScaleY(scale);
-            // Only the video is enlarged: nothing of this page may spill onto the next one.
-            android.graphics.Rect clip = new android.graphics.Rect(0, video.getTop(),
-                    layout.getWidth(), video.getBottom());
+            // Nothing of this page may spill onto the one beside or above it.
+            int side = Math.round((layout.getWidth() - layout.getWidth() / scale) / 2f);
+            android.graphics.Rect clip = new android.graphics.Rect(side,
+                    fillClipTop(video.getTop(), scale, inset, pageTop(layout)),
+                    layout.getWidth() - side, video.getBottom());
             if (!clip.equals(layout.getClipBounds())) layout.setClipBounds(clip);
             filledVideos.add(layout);
+            if (inset > 0) {
+                unclipToWindowTop(layout);
+                extended = true;
+            }
         }
         for (java.util.Iterator<View> it = filledVideos.iterator(); it.hasNext(); ) {
             View view = it.next();
             if (view == null || current.contains(view)) continue;
             unfill(view);
             it.remove();
+        }
+        hidePagesAbove(extended);
+        raiseHeaderShade(extended ? inset : 0);
+        if (!extended) restoreClipping();
+    }
+
+    /** Where the reel's page starts below the top of the pager; negative once scrolled past. */
+    private int pageTop(View layout) {
+        ((View) layout.getParent()).getLocationInWindow(location);
+        int top = location[1];
+        reelPager.getLocationInWindow(location);
+        return top - location[1];
+    }
+
+    /**
+     * The top of an enlarged video's clip. It reaches into the status bar only once its page is
+     * at the top: a page coming up from below would otherwise draw over the one above it.
+     */
+    static int fillClipTop(int videoTop, float scale, int inset, int pageTop) {
+        return videoTop + Math.round(Math.max(0, Math.min(inset, pageTop)) / scale);
+    }
+
+    /** Instagram starts the whole page under the status bar; let the video draw above that. */
+    private void unclipToWindowTop(View view) {
+        for (android.view.ViewParent p = view.getParent(); p instanceof ViewGroup; p = p.getParent()) {
+            ViewGroup g = (ViewGroup) p;
+            if (g.getClipChildren()) {
+                g.setClipChildren(false);
+                unclippedChildren.add(g);
+            }
+            if (g.getClipToPadding()) {
+                g.setClipToPadding(false);
+                unclippedPadding.add(g);
+            }
+            g.getLocationInWindow(location);
+            if (location[1] <= 0) break;
+        }
+    }
+
+    private void restoreClipping() {
+        for (ViewGroup g : unclippedChildren) if (g != null) g.setClipChildren(true);
+        for (ViewGroup g : unclippedPadding) if (g != null) g.setClipToPadding(true);
+        unclippedChildren.clear();
+        unclippedPadding.clear();
+    }
+
+    /** With nothing clipping them, a reel already scrolled past would show in the status bar. */
+    private void hidePagesAbove(boolean extended) {
+        if (!(reelPager instanceof ViewGroup) || ((ViewGroup) reelPager).getChildCount() == 0) return;
+        View list = ((ViewGroup) reelPager).getChildAt(0);
+        if (!(list instanceof ViewGroup)) return;
+        for (int i = 0; i < ((ViewGroup) list).getChildCount(); i++) {
+            View page = ((ViewGroup) list).getChildAt(i);
+            if (extended && page.getBottom() <= 0) {
+                if (hiddenPages.add(page)) page.setVisibility(View.INVISIBLE);
+            } else if (hiddenPages.remove(page)) {
+                page.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
+    /**
+     * The shade behind the Reels header starts where the page does, which now shows as a hard
+     * line under the status bar. Stretches it to the top of the window, as on iPhone.
+     */
+    private void raiseHeaderShade(int inset) {
+        if (inset <= 0) {
+            if (raisedHeader != null && raisedHeader.getBackground() instanceof RaisedShade) {
+                setBackgroundKeepingPadding(raisedHeader,
+                        ((RaisedShade) raisedHeader.getBackground()).getDrawable());
+            }
+            raisedHeader = null;
+            return;
+        }
+        if (raisedHeader == null || !raisedHeader.isAttachedToWindow()) {
+            raisedHeader = reelHeaderId == 0 ? null : bar.getRootView().findViewById(reelHeaderId);
+        }
+        if (raisedHeader == null) return;
+        Drawable shade = raisedHeader.getBackground();
+        if (shade == null) return;
+        if (!(shade instanceof RaisedShade)) {
+            setBackgroundKeepingPadding(raisedHeader, new RaisedShade(shade, inset));
+        }
+        unclipToWindowTop(raisedHeader);
+    }
+
+    private static void setBackgroundKeepingPadding(View view, Drawable background) {
+        int left = view.getPaddingLeft(), top = view.getPaddingTop();
+        int right = view.getPaddingRight(), bottom = view.getPaddingBottom();
+        view.setBackground(background);
+        view.setPadding(left, top, right, bottom);
+    }
+
+    private static final class RaisedShade extends android.graphics.drawable.InsetDrawable {
+        RaisedShade(Drawable shade, int raise) {
+            super(shade, 0, -raise, 0, 0);
+        }
+
+        @Override
+        public boolean getPadding(android.graphics.Rect padding) {
+            padding.setEmpty();
+            return false;
         }
     }
 
@@ -1031,7 +1157,7 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
     static float fillScale(int pageWidth, int pageHeight, int width, int height) {
         if (width <= 0 || width < pageWidth || height >= pageHeight || height < width * 1.6f) return 1f;
         float scale = pageHeight / (float) height;
-        return scale > 1.25f ? 1f : scale;
+        return scale > 1.3f ? 1f : scale;
     }
 
     /** Some reels get an empty strip under them for the tab bar; the video belongs there. */
