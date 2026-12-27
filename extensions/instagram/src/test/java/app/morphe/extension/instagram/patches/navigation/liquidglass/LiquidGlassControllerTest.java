@@ -407,6 +407,8 @@ public class LiquidGlassControllerTest {
         FrameLayout pager = new FrameLayout(context), page = new FrameLayout(context);
         View media = new View(context), overlay = new View(context);
         media.setId(2001);
+        View behind = new View(context);
+        page.addView(behind);
         page.addView(media);
         page.addView(overlay);
         pager.addView(page);
@@ -414,6 +416,6 @@ public class LiquidGlassControllerTest {
         java.util.List<View> out = new java.util.ArrayList<>();
         LiquidGlassController.collectOverlays(pager, 2001, out, 0);
 
-        assertEquals(java.util.Collections.singletonList(overlay), out);
+        assertEquals(java.util.Arrays.asList(behind, overlay), out);
     }
 }

@@ -471,15 +471,19 @@ final class HeaderBlurController {
         float margin = EDGE_MARGIN_DP * density;
         int width = root.getWidth();
         float leftEdge = Float.MAX_VALUE, rightEdge = -Float.MAX_VALUE;
+        // Measured within the page, so the buttons slide away with it when tabs are swiped
+        // instead of being held against the screen's edge.
+        h.page.getLocationInWindow(location);
+        float pageX = location[0];
         for (View button : h.buttons) {
-            float c = restingCenterX(button);
+            float c = restingCenterX(button) - pageX;
             if (c < width / 2f) leftEdge = Math.min(leftEdge, c - diameter / 2f);
             else rightEdge = Math.max(rightEdge, c + diameter / 2f);
         }
         float leftShift = leftEdge == Float.MAX_VALUE ? 0 : Math.max(0, margin - leftEdge);
         float rightShift = rightEdge == -Float.MAX_VALUE ? 0 : Math.min(0, width - margin - rightEdge);
         for (View button : h.buttons) {
-            float shift = restingCenterX(button) < width / 2f ? leftShift : rightShift;
+            float shift = restingCenterX(button) - pageX < width / 2f ? leftShift : rightShift;
             // Within a pixel is where it is: the window position the shift is measured from is in
             // whole pixels, so the shift came out half a pixel apart every other frame, and
             // following it moved the button (and redrew the window) on every frame.

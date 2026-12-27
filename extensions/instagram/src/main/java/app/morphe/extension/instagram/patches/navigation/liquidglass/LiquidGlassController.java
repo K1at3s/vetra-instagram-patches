@@ -1058,18 +1058,22 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
         }
     }
 
-    /** Adds to {@code out} the views drawn after the one with {@code mediaId}, under {@code group}. */
+    /**
+     * Adds to {@code out} the siblings of the view with {@code mediaId}, under {@code group}. All of
+     * them: coming back to the tab, Litho may re-attach the video after what is drawn over it.
+     */
     static void collectOverlays(ViewGroup group, int mediaId, java.util.List<View> out, int depth) {
-        int media = -1;
+        boolean media = false;
         for (int i = 0; i < group.getChildCount(); i++) {
-            View child = group.getChildAt(i);
-            if (child.getId() == mediaId) {
-                media = i;
-            } else if (media >= 0) {
-                out.add(child);
+            media |= group.getChildAt(i).getId() == mediaId;
+        }
+        if (media) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (child.getId() != mediaId) out.add(child);
             }
         }
-        if (media >= 0 || depth >= 6) return;
+        if (media || depth >= 6) return;
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
             if (child instanceof ViewGroup) collectOverlays((ViewGroup) child, mediaId, out, depth + 1);
