@@ -417,7 +417,15 @@ final class HeaderBlurController {
             relaidOut = true;
         }
 
-        h.blur.setExtent(-1);
+        // Under the title row only as far as that row is on screen, and only as content gets there:
+        // nothing when the header has slid away, and the stories stay sharp near the top.
+        int shownTitle = 0;
+        if (titleRow > 0) {
+            float slid = Math.min(0f, wrapper.getTop() + wrapper.getTranslationY());
+            shownTitle = Math.round(Math.max(0f, titleRow + slid)
+                    * (tray != 0 ? 1f : scrolledFraction(scroller, titleRow)));
+        }
+        h.blur.setExtent(titleRow > 0 ? height - titleRow + shownTitle : -1);
         if (h.blur.getTranslationY() != 0f) h.blur.setTranslationY(0f);
         clipHeader(h, inset);
 
