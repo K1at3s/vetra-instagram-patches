@@ -10,11 +10,7 @@
   </a>
 </p>
 
-<p align="center">
-  <a href="https://buymeacoffee.com/haki27">
-    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50">
-  </a>
-</p>
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/haki27)
 
 **Vetra** is a custom Instagram patch bundle for [Morphe](https://morphe.software), built on top of the **[Melo](https://github.com/kuntal-devrat/Melo)** infrastructure (which itself builds on [Piko](https://github.com/crimera/piko), [HushGram](https://github.com/SysAdminDoc/HushGram), [southstar21](https://github.com/southstar21dev/southstar21-patches), and community pull requests).
 
