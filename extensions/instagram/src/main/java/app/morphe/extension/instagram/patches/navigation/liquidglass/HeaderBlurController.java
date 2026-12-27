@@ -425,7 +425,9 @@ final class HeaderBlurController {
             shownTitle = Math.round(Math.max(0f, titleRow + slid)
                     * (tray != 0 ? 1f : scrolledFraction(scroller, titleRow)));
         }
-        h.blur.setExtent(titleRow > 0 ? height - titleRow + shownTitle : -1);
+        // As on iPhone the effect ends where what it backs ends: at the status bar, or at the
+        // title row while that is showing. The tail past them stayed on screen as a smeared band.
+        h.blur.setExtent(titleRow > 0 ? height - titleRow - h.blur.extraTop + shownTitle : -1);
         if (h.blur.getTranslationY() != 0f) h.blur.setTranslationY(0f);
         clipHeader(h, inset);
 
