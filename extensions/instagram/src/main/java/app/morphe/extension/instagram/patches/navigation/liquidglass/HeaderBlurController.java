@@ -927,12 +927,22 @@ final class HeaderBlurController {
      * Lets {@code view} draw above its parents' bounds, up to the top of the window. The views
      * inside the page were moved up themselves, so only an ancestor of the page that starts at
      * the window's top ends the walk.
+     * <p>
+     * The tab pager between them must not clip either, or nothing shows behind the status bar.
+     * It only stops clipping while this page rests on screen: while tabs slide, a neighbour's
+     * header buttons showed over the other page.
      */
     private void unclipAbove(View view, ViewGroup page) {
         boolean pastPage = false;
         for (ViewParent p = view.getParent(); p instanceof ViewGroup; p = p.getParent()) {
             ViewGroup g = (ViewGroup) p;
-            if (pastPage && isTabPager(g)) break;
+            if (pastPage && isTabPager(g)) {
+                if (!page.isShown() || !onScreen(page)) break;
+                page.getLocationInWindow(location);
+                boolean resting = location[0] == 0;
+                if (g.getClipChildren() == resting) g.setClipChildren(!resting);
+                if (!resting) break;
+            }
             if (g.getClipChildren()) g.setClipChildren(false);
             if (g.getClipToPadding()) g.setClipToPadding(false);
             if (g == page) pastPage = true;
