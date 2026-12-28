@@ -94,6 +94,35 @@ public final class LocalPlus {
     private LocalPlus() {
     }
 
+    /**
+     * Instagram also asks, by name, whether each Aura entrypoint is allowed.
+     *
+     * @return 1 to open it, -1 to close it, 0 to leave it to Instagram (every switch is off)
+     */
+    static int gate(Set<Feature> features, String entrypoint) {
+        if (features.isEmpty()) return 0;
+        Feature feature = entrypoint == null ? null : featureBehind(entrypoint);
+        // Entrypoints without a switch of their own come with any of them.
+        return feature == null || features.contains(feature) ? 1 : -1;
+    }
+
+    private static Feature featureBehind(String entrypoint) {
+        switch (entrypoint) {
+            case "STORY_PREVIEW": return Feature.STORY_PEEK;
+            case "STORY_FONTS": return Feature.STORY_FONTS;
+            case "STORY_CUSTOM_LISTS": return Feature.AUDIENCE_LISTS;
+            case "STORY_SUPERLIKES": return Feature.SUPER_LIKE;
+            case "SEARCH_STORY_VIEWERS": return Feature.VIEWER_SEARCH;
+            case "DIRECT_MESSAGE_PEEK": return Feature.MESSAGE_PEEK;
+            case "CHAT_FONTS": return Feature.CHAT_FONTS;
+            case "CUSTOM_APP_ICON": return Feature.APP_ICONS;
+            case "QUIET_POST_TO_HIGHLIGHTS": return Feature.SILENT_HIGHLIGHT;
+            case "QUIET_POST_TO_PROFILE": return Feature.SILENT_PROFILE;
+            case "CUSTOM_PROFILE_BIO_FONT": return Feature.BIO_FONT;
+            default: return null;
+        }
+    }
+
     static void apply(Set<Feature> features, Map<String, Boolean> booleans, Map<String, Long> longs) {
         if (features.isEmpty()) return;
         for (String code : SHARED_ENABLED) booleans.put(code, true);

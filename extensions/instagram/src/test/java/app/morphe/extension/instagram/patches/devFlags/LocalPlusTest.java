@@ -52,4 +52,15 @@ public class LocalPlusTest {
         LocalPlus.apply(java.util.EnumSet.noneOf(LocalPlus.Feature.class), booleans, longs);
         assertEquals(0, booleans.size());
     }
+
+    @Test
+    public void eachEntrypointFollowsItsSwitch() {
+        java.util.Set<LocalPlus.Feature> allButPeek = java.util.EnumSet.complementOf(
+                java.util.EnumSet.of(LocalPlus.Feature.MESSAGE_PEEK));
+
+        assertEquals(-1, LocalPlus.gate(allButPeek, "DIRECT_MESSAGE_PEEK"));
+        assertEquals(1, LocalPlus.gate(allButPeek, "STORY_PREVIEW"));
+        assertEquals(1, LocalPlus.gate(allButPeek, "STORY_2X_PLAYBACK")); // no switch of its own
+        assertEquals(0, LocalPlus.gate(java.util.EnumSet.noneOf(LocalPlus.Feature.class), "CHAT_FONTS"));
+    }
 }

@@ -219,6 +219,14 @@ public class HookFlags {
         return !plusFeatures().isEmpty();
     }
 
+    /**
+     * @return 1 to open the Aura entrypoint, -1 to close it, 0 to leave it to Instagram
+     */
+    public static int auraGate(Object entrypoint) {
+        return LocalPlus.gate(plusFeatures(),
+                entrypoint instanceof Enum ? ((Enum<?>) entrypoint).name() : null);
+    }
+
     private static java.util.Set<LocalPlus.Feature> plusFeatures() {
         // Whoever had the single Local Plus switch on keeps everything it opened.
         if (SharedPref.getBooleanPref(Settings.LOCAL_PLUS)) {
