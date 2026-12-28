@@ -63,7 +63,7 @@ Tap **Add to Morphe** above to add the repository in one tap, or add it manually
    *(Direct bundle JSON URL: `https://raw.githubusercontent.com/K1at3s/vetra-instagram-patches/main/patches-bundle.json`)*
 3. Select your Instagram `459.1.0.56.68` `.apkm` split bundle, choose your patches, and patch.
 
-Prebuilt `.mpp` bundles are built automatically on every push via [GitHub Actions](https://github.com/K1at3s/vetra-instagram-patches/actions) (`vetra-patches-bundle`) and published on [GitHub Releases](https://github.com/K1at3s/vetra-instagram-patches/releases).
+Prebuilt `.mpp` bundles are published on [GitHub Releases](https://github.com/K1at3s/vetra-instagram-patches/releases).
 
 ---
 
