@@ -98,6 +98,12 @@ public final class LocalPlus {
         if (features.isEmpty()) return;
         for (String code : SHARED_ENABLED) booleans.put(code, true);
         for (String code : SHARED_DISABLED) booleans.put(code, false);
+        // With the subscription claimed, Instagram opens a feature on its own unless its gates say
+        // no: a switch that is off has to close them.
+        for (Feature feature : Feature.values()) {
+            if (features.contains(feature)) continue;
+            for (String code : feature.enabled) booleans.put(code, false);
+        }
         for (Feature feature : features) {
             for (String code : feature.enabled) booleans.put(code, true);
             for (String code : feature.disabled) booleans.put(code, false);

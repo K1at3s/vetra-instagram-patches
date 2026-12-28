@@ -45,7 +45,8 @@ public class LocalPlusTest {
 
         assertEquals(Boolean.TRUE, booleans.get("117726::0"));
         assertEquals(Boolean.TRUE, booleans.get("123645::1"));
-        assertNull(booleans.get("107913::0")); // story peeks stay as Instagram has them
+        assertEquals(Boolean.FALSE, booleans.get("107913::0")); // story peek is off, not left to IG
+        assertEquals(Boolean.FALSE, booleans.get("125481::2")); // so are chat fonts
 
         booleans.clear();
         LocalPlus.apply(java.util.EnumSet.noneOf(LocalPlus.Feature.class), booleans, longs);
