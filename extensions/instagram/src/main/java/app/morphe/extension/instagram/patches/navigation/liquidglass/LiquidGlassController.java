@@ -1131,10 +1131,13 @@ final class LiquidGlassController implements ViewTreeObserver.OnPreDrawListener 
             setBackgroundKeepingPadding(raisedHeader, new RaisedShade(shade, inset));
         }
         unclipToWindowTop(raisedHeader);
-        // Swiping through reels, Instagram slides the header up out of the page. Unclipped, it
-        // would stay on screen over the clock: fade it out on the way, as on iPhone.
+        // Swiping through reels, Instagram slides the header's contents up out of the page.
+        // Unclipped, they would stay on screen over the clock: fade them out on the way, as on
+        // iPhone. It moves each button, not the header, so follow the first of them.
         View buttons = reelHeaderButtonsId == 0 ? null : raisedHeader.findViewById(reelHeaderButtonsId);
-        (buttons != null ? buttons : raisedHeader).getLocationInWindow(location);
+        View probe = buttons instanceof ViewGroup && ((ViewGroup) buttons).getChildCount() > 0
+                ? ((ViewGroup) buttons).getChildAt(0) : raisedHeader;
+        probe.getLocationInWindow(location);
         fadeHeader(raisedHeader, headerAlpha(location[1], inset));
     }
 
