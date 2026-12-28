@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.3.1
+- Fixed **Instagram Plus** switches being ignored: a feature that was turned off (such as message preview) stayed available while any other switch was on
+
 ## v0.3.0
 - Added support for **Instagram 459.1.0.56.68** (replaces 458.0.0.58.163)
 - Replaced the single **Local Plus** switch with **Instagram Plus**: separate toggles for story, message and profile features. An enabled Local Plus carries over with every toggle on. The server can still refuse a feature

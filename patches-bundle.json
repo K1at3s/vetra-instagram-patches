@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-28T16:00:31",
-  "description": "Vetra v0.3.0 (Release) for Instagram 459.1.0.56.68 (Morphe Patcher 2.8.2)\n\n- Added support for **Instagram 459.1.0.56.68** (replaces 458.0.0.58.163)\n- Replaced the single **Local Plus** switch with **Instagram Plus**: separate toggles for story, message and profile features. An enabled Local Plus carries over with every toggle on. The server can still refuse a feature\n- Liquid Glass now follows Instagram on iOS more closely: clear glass, Reels running behind the bar and the status bar, iOS-like header blur and glass header buttons\n- Follow buttons are a filled grey chip in the feed and a hairline chip on Reels\n- Fixed Reels captions and buttons disappearing after switching tabs\n- Fixed the mutual-follow badge overlapping profile rows",
-  "download_url": "https://github.com/K1at3s/vetra-instagram-patches/releases/download/v0.3.0/patches-0.3.0.mpp",
+  "created_at": "2026-12-28T19:20:10",
+  "description": "Vetra v0.3.1 (Release) for Instagram 459.1.0.56.68 (Morphe Patcher 2.8.2)\n\n- Fixed **Instagram Plus** switches being ignored: a feature that was turned off (such as message preview) stayed available while any other switch was on",
+  "download_url": "https://github.com/K1at3s/vetra-instagram-patches/releases/download/v0.3.1/patches-0.3.1.mpp",
   "signature_download_url": "",
-  "version": "0.3.0"
+  "version": "0.3.1"
 }
