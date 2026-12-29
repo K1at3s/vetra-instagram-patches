@@ -191,8 +191,16 @@ public class Links {
         for (int i = 0; i < text.length(); i++) {
             if (Character.isWhitespace(text.charAt(i))) return null;
         }
+        // Links to other sites are the user's own: they are copied as they are.
+        if (!isInstagramHost(Uri.parse(text).getHost())) return null;
         String rewritten = processSharedUrl(text);
         return rewritten != null && !rewritten.equals(text) ? rewritten : null;
+    }
+
+    private static boolean isInstagramHost(String host) {
+        if (host == null) return false;
+        String lower = host.toLowerCase(java.util.Locale.ROOT);
+        return lower.equals("instagram.com") || lower.endsWith(".instagram.com") || lower.equals("instagr.am");
     }
 
     public static String changeDomain(String url) {

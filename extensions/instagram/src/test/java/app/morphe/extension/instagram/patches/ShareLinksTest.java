@@ -99,6 +99,8 @@ public class ShareLinksTest {
         assertEquals("https://kkinstagram.com/reel/abc123/",
                 Links.rewriteClipboardText("https://www.instagram.com/reel/abc123/?igsh=xyz"));
         assertEquals(null, Links.rewriteClipboardText("check this https://www.instagram.com/reel/abc123/"));
+        assertEquals(null, Links.rewriteClipboardText("https://youtu.be/abc?si=xyz"));
+        assertEquals(null, Links.rewriteClipboardText("https://notinstagram.com/reel/abc123/?igsh=xyz"));
 
         SharedPref.setStringPref(Settings.EMBED_VIEWER_PROVIDER.key, Settings.EMBED_VIEWER_PROVIDER.defaultValue);
     }

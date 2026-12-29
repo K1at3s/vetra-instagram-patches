@@ -122,6 +122,9 @@ public final class ReelsComfort {
         private boolean cleanHidden;
         private float startBrightness;
         private int startVolume, maxVolume;
+        /** The window's brightness before the gesture changed it, or null while it is untouched. */
+        private Float hostBrightness;
+        private final int[] location = new int[2];
         private final List<View> hiddenViews = new ArrayList<>();
         private final List<Float> hiddenAlphas = new ArrayList<>();
         private Runnable longPress;
@@ -150,7 +153,11 @@ public final class ReelsComfort {
                 if (decor.getViewTreeObserver().isAlive()) {
                     decor.getViewTreeObserver().removeOnPreDrawListener(this);
                 }
+                // Otherwise it fires after the app is left and hides the overlays.
+                ViewGroup pager = pagerRef.get();
+                if (pager != null) cancelLongPress(pager);
                 restoreCleanView();
+                restoreBrightness();
             } catch (Throwable failure) {
                 Logger.printException(() -> "Reels comfort: dispose failed", failure);
             }
@@ -161,7 +168,8 @@ public final class ReelsComfort {
             try {
                 long now = SystemClock.uptimeMillis();
                 ViewGroup pager = pagerRef.get();
-                if (pager == null || !pager.isAttachedToWindow() || !pager.isShown()) {
+                if (pager == null || !pager.isAttachedToWindow() || !pager.isShown() || !onScreen(pager)) {
+                    restoreBrightness();
                     if (now - lastScanAt < SCAN_INTERVAL_MS) return true;
                     lastScanAt = now;
                     pager = findVerticalReelsPager(decor);
@@ -302,8 +310,27 @@ public final class ReelsComfort {
             Window window = activity.getWindow();
             if (window == null) return;
             WindowManager.LayoutParams params = window.getAttributes();
+            if (hostBrightness == null) hostBrightness = params.screenBrightness;
             params.screenBrightness = clamp(value, 0.02f, 1f);
             window.setAttributes(params);
+        }
+
+        /** The chosen brightness is for Reels only: the rest of the app follows the system again. */
+        private void restoreBrightness() {
+            if (hostBrightness == null) return;
+            float brightness = hostBrightness;
+            hostBrightness = null;
+            Window window = activity.getWindow();
+            if (window == null) return;
+            WindowManager.LayoutParams params = window.getAttributes();
+            params.screenBrightness = brightness;
+            window.setAttributes(params);
+        }
+
+        // Tab pages stay attached and visible while they are swiped out of view.
+        private boolean onScreen(View pager) {
+            pager.getLocationInWindow(location);
+            return location[0] + pager.getWidth() > 0 && location[0] < decor.getWidth();
         }
 
         private void setVolume(int value) {
