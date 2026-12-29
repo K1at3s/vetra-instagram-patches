@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.2
+- Fixed **Reels edge gestures** (brightness and volume) and the **long-press clean view**, which never reacted to touches. The brightness goes back to normal when you leave Reels
+- Fixed the developer flags' "disable" choice being ignored on phones set to Turkish
+- Copying a link no longer changes links to other sites, only Instagram's own
+- Fixed every opened profile staying in memory because of the mutual-follow badge
+- Liquid Glass: the Home title lines up with the buttons beside it, and the light bar keeps an even tone up to its edge, as on iOS
+- Flags that Instagram 459 dropped are hidden from the recommended flags
+- Account and message ids are only written to the log while debugging is on
+
 ## v0.3.1
 - Fixed **Instagram Plus** switches being ignored: a feature that was turned off (such as message preview) stayed available while any other switch was on
 
