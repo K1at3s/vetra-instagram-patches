@@ -9,6 +9,8 @@
 - **Profile**: ask before a follow, list of sent follow requests
 - **System** (new page): keep playing in the background, data saver, media cache, spoof location
 
+Fixed **Swipe through a chat's reels** failing on Instagram 459, which stopped patching unless you left that patch out
+
 ## v0.3.3
 - Added **Open Instagram links in this app** in **Vetra settings > Links** (Android 12+). Links from WhatsApp, Telegram and other apps open in the browser until you allow them once: tap it, then **Add link**, and select the instagram.com addresses
 - **Open links externally** no longer sends Instagram's own links to the browser

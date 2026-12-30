@@ -204,6 +204,13 @@ Requires JDK 17+, Android SDK (`local.properties` with `sdk.dir=...` or `ANDROID
 
 The built bundle is written to `patches/build/libs/patches-<version>.mpp`.
 
+To try the patches on another Instagram version (needs Python 3.12+, [morphe-desktop](https://github.com/MorpheApp/morphe-desktop) and a keystore, see the paths at the top of `scripts/vetra.py`):
+
+```bash
+python scripts/port-instagram.py <new .apkm>            # report in build/port/<version>/report.md
+python scripts/port-instagram.py <new .apkm> --accept   # move the project once the report is clean
+```
+
 ## Attribution & License
 
 Vetra is built upon **[Melo](https://github.com/kuntal-devrat/Melo)** and is licensed under the **GNU General Public License v3.0** ([LICENSE](LICENSE)).  
