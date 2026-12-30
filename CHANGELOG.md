@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.4
 - Fixed **Swipe through a chat's reels** failing on Instagram 459, which stopped patching unless you left that patch out
 
 ## v0.3.3
