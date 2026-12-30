@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+26 features ported from [HushGram](https://github.com/SysAdminDoc/HushGram). Each has its own switch in **Vetra settings** and is off by default:
+- **Direct Messages**: ask before a call, jump to a chat's first message or a date
+- **Reels**: double tap to skip, pinch to zoom, keep the 2x speed, exact post time, hide reels that are AI-labeled, paid partnerships, already seen, outside your view limits or contain words you pick
+- **Posts**: seek bar on feed videos, tap a video to pause it, exact post time, hidden like counts, comment search, automatic comment translation
+- **Story**: seek bar, speed button, full quality uploads
+- **Profile**: ask before a follow, list of sent follow requests
+- **System** (new page): keep playing in the background, data saver, media cache, spoof location
+
 ## v0.3.3
 - Added **Open Instagram links in this app** in **Vetra settings > Links** (Android 12+). Links from WhatsApp, Telegram and other apps open in the browser until you allow them once: tap it, then **Add link**, and select the instagram.com addresses
 - **Open links externally** no longer sends Instagram's own links to the browser
