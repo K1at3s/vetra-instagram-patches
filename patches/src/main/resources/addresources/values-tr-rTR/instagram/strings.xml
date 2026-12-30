@@ -941,7 +941,7 @@
     <string name="piko_ask_before_call">Aramadan önce sor</string>
     <string name="piko_ask_before_call_desc">Sohbetteki arama düğmesine dokununca önce onay ister; yanlışlıkla dokununca kimse aranmaz</string>
     <string name="piko_jump_in_chat">İlk mesaja veya bir tarihe git</string>
-    <string name="piko_jump_in_chat_desc">Sohbette arama düğmelerinin yanındaki saat düğmesine dokun ya da üstteki isme basılı tut. Eski mesajlar kendiliğinden yüklenir, istersen iptal edebilirsin.</string>
+    <string name="piko_jump_in_chat_desc">Sohbet başlığındaki saat düğmesine dokun. Eski mesajlar kendiliğinden yüklenir, istersen iptal edebilirsin.</string>
     <string name="piko_ask_before_follow">Takip etmeden önce sor</string>
     <string name="piko_ask_before_follow_desc">Takip Et veya Sen de Takip Et düğmesi birini takip etmeden ya da istek göndermeden önce onay ister</string>
     <string name="piko_sent_follow_requests">Gönderilen takip isteklerini listele</string>

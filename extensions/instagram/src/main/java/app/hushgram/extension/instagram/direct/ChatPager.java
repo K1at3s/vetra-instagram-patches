@@ -188,6 +188,11 @@ public final class ChatPager {
         default boolean pressEnd() {
             return false;
         }
+
+        /** True when the list is already at its oldest end with no more pages to load. */
+        default boolean atOldest() {
+            return false;
+        }
     }
 
     /**
@@ -264,7 +269,7 @@ public final class ChatPager {
                 }
             }
             lastCount = count;
-            if (stalls >= stallLimit) {
+            if (stalls >= stallLimit || (target == 0 && lastEnd == END_NONE && stalls >= 3 && source.atOldest())) {
                 stoppedShort = lastEnd == END_LOADING || lastEnd == END_RETRY || lastEnd == END_MORE;
                 return finish(entries);
             }
@@ -468,7 +473,13 @@ public final class ChatPager {
      */
     static ImageView placeButton(View root) {
         View found = nearest(root, BUTTON_ROW);
-        if (!(found instanceof LinearLayout)) return null;
+        if (!(found instanceof LinearLayout)) {
+            ImageView made = FloatingChatHistoryButton.place(root, BUTTON_TAG, BUTTON_ICONS,
+                    jumpWanted() ? L10n.t("Jump to the first message or a date") : L10n.t("Export chat"),
+                    TAP, KEEP);
+            if (made != null) button = new WeakReference<>(made);
+            return made;
+        }
         LinearLayout row = (LinearLayout) found;
         View had = row.findViewWithTag(BUTTON_TAG);
         if (had instanceof ImageView) {
@@ -728,12 +739,16 @@ public final class ChatPager {
     private static void start(Activity activity, View root, long target, String exportName) {
         Run old = running;
         if (old != null) old.stop();
-        View list = ListSource.find(root);
-        if (list == null) {
+        Source source = ComposeChatHistorySource.find(root);
+        if (source == null) {
+            View list = ListSource.find(root);
+            if (list != null && list.isShown()) source = new ListSource(list);
+        }
+        if (source == null) {
             Utils.showToastShort(L10n.t("Couldn't find this chat's messages."));
             return;
         }
-        Run run = new Run(activity, new ListSource(list), target, exportName);
+        Run run = new Run(activity, source, target, exportName);
         running = run;
         run.begin();
     }

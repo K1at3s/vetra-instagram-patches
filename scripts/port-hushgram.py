@@ -332,6 +332,36 @@ def emit_java(used, kept):
         words = set(re.findall(r'\w+', code + '\n' + strip_str(jnocom(lead))))
         head = [l for l in c.lines[:doc] if not l.startswith('import ') or re.split(r'[.;]', l.strip())[-2] in words]
         text = stamp(head) + '\n' + lead + '\n' + '\n'.join(body).rstrip() + '\n}\n'
+        if c.name == 'ChatPager':
+            classic_row = '        View found = nearest(root, BUTTON_ROW);\n        if (!(found instanceof LinearLayout)) return null;'
+            if text.count(classic_row) != 1:
+                raise SystemExit('update the Vetra floating chat header adapter for ChatPager')
+            text = text.replace(classic_row, '''        View found = nearest(root, BUTTON_ROW);
+        if (!(found instanceof LinearLayout)) {
+            ImageView made = FloatingChatHistoryButton.place(root, BUTTON_TAG, BUTTON_ICONS,
+                    jumpWanted() ? L10n.t("Jump to the first message or a date") : L10n.t("Export chat"),
+                    TAP, KEEP);
+            if (made != null) button = new WeakReference<>(made);
+            return made;
+        }''')
+            classic_source = '''        View list = ListSource.find(root);
+        if (list == null) {
+            Utils.showToastShort(L10n.t("Couldn't find this chat's messages."));
+            return;
+        }
+        Run run = new Run(activity, new ListSource(list), target, exportName);'''
+            if text.count(classic_source) != 1:
+                raise SystemExit('update the Vetra Compose chat list adapter for ChatPager')
+            text = text.replace(classic_source, '''        Source source = ComposeChatHistorySource.find(root);
+        if (source == null) {
+            View list = ListSource.find(root);
+            if (list != null && list.isShown()) source = new ListSource(list);
+        }
+        if (source == null) {
+            Utils.showToastShort(L10n.t("Couldn't find this chat's messages."));
+            return;
+        }
+        Run run = new Run(activity, source, target, exportName);''')
         write(JOUT + c.rel.replace('app/hushgram/extension/', ''), rebrand(text))
 
 

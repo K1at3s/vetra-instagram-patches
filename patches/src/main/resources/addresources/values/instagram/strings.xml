@@ -975,7 +975,7 @@
     <string name="piko_ask_before_call">Ask before a call</string>
     <string name="piko_ask_before_call_desc">Tapping a call button in a chat asks first, so a stray tap doesn\'t ring anyone</string>
     <string name="piko_jump_in_chat">Jump to the first message or a date</string>
-    <string name="piko_jump_in_chat_desc">In a chat, tap the clock button beside the call buttons or long press the name at the top. Older messages load on their own and can be cancelled.</string>
+    <string name="piko_jump_in_chat_desc">Tap the clock in the chat header. Older messages load automatically and you can cancel the jump.</string>
     <string name="piko_ask_before_follow">Ask before a follow</string>
     <string name="piko_ask_before_follow_desc">Asks before a Follow or Follow back button follows someone or sends a request</string>
     <string name="piko_sent_follow_requests">Keep a list of sent follow requests</string>
